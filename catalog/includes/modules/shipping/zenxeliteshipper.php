@@ -8667,9 +8667,9 @@ class zenxeliteshipper extends base
                 'Choose how USPS Priority Mail is packaged. your_package (default) = Priority in your own package only, quoted by weight/dimensions and showing package size and pounds, no flat-rate sorting. flat_rate_fit = sort through every USPS Priority flat-rate envelope and box (smallest first, actual contents pack-tested, the smallest single container that holds everything always wins, and only when no single container fits do contents split across the fewest, then cheapest, containers (mixed containers allowed)); when the contents fit, the flat-rate Priority rate naming the chosen container (e.g. \"USPS Priority Mail - Medium Flat Rate Box (top-loading)\", no package size or weight) is shown and your package does not activate - your package activates only when nothing fits, dimensions are unknown, or the package is own-box/over 70 lb. cheapest = quote both ways internally and show only the cheaper Priority rate (your package wins ties). both = show both Priority rates (your package with size/pounds, and flat-rate container-named) and let the customer choose. With Ground Advantage, your_package/flat_rate_fit/cheapest show two USPS rows; both shows three. Other USPS services are not affected.',
                 "zen_cfg_select_option(array('your_package', 'flat_rate_fit', 'cheapest', 'both'), "],
             ['USPS_PRIORITY_ENVELOPE_FLEX_INCHES', 'USPS Priority Envelope Flex Allowance (in)', '0.5',
-                'Extra thickness (inches) flat-rate envelopes are allowed to bulge when Priority contents are fit-tested: added to the envelope thickness only, footprint unchanged, and the container is still rated at its true size. 0.5 lets a 3 in thick item use the Padded Flat Rate Envelope (2.5 in practical thickness + 0.5 flex). Set 0 for strict inside dimensions. The envelope must still close within its normal folds - this is your packing judgement, not a USPS guarantee.', ''],
+                'Edited in Modules > zenX Elite Box Manager (Padding / Flex Allowance), not on this module settings page. Extra thickness (inches) flat-rate envelopes are allowed to bulge when Priority contents are fit-tested: added to the envelope thickness only, footprint unchanged, and the container is still rated at its true size. 0.5 lets a 3 in thick item use the Padded Flat Rate Envelope (2.5 in practical thickness + 0.5 flex). Set 0 for strict inside dimensions. The envelope must still close within its normal folds - this is your packing judgement, not a USPS guarantee.', ''],
             ['USPS_PRIORITY_BOX_FLEX_INCHES', 'USPS Priority Box Flex Allowance (in)', '0.25',
-                'Extra thickness (inches) flat-rate boxes are allowed to flex when Priority contents are fit-tested: added to the box thickness only (lid bulge), footprint unchanged, and the container is still rated at its true size. Set 0 for strict inside dimensions. The box must still close within its normal folds - this is your packing judgement, not a USPS guarantee.', ''],
+                'Edited in Modules > zenX Elite Box Manager (Padding / Flex Allowance), not on this module settings page. Extra thickness (inches) flat-rate boxes are allowed to flex when Priority contents are fit-tested: added to the box thickness only (lid bulge), footprint unchanged, and the container is still rated at its true size. Set 0 for strict inside dimensions. The box must still close within its normal folds - this is your packing judgement, not a USPS guarantee.', ''],
             ['HONOUR_FREE_SHIPPING_FLAGS', 'Honour Always/Never Free Shipping Product Flags', 'True',
                 'True = the Always Free Shipping / Never Free Shipping checkboxes on the product edit page are honoured: an always-free product ships at $0 on a free-shipping method whatever the cart total or its method assignment, and a never-free product is never covered by a $0 free-shipping rate (it quotes its carrier method instead; pickup/local $0 methods still apply). Eligible items in a mixed cart can still qualify for free shipping on their own. False = flags ignored, method/region tables alone decide.',
                 "zen_cfg_select_option(array('True', 'False'), "],
@@ -8787,8 +8787,19 @@ class zenxeliteshipper extends base
 
     public function keys(): array
     {
+        // Padding/flex allowances keep their configuration keys and
+        // stored values, but are deliberately not module-settings
+        // fields: Modules > zenX Elite Box Manager is their only
+        // editor. install() still creates the keys when missing.
+        $boxManagerOnly = [
+            'USPS_PRIORITY_ENVELOPE_FLEX_INCHES' => true,
+            'USPS_PRIORITY_BOX_FLEX_INCHES' => true,
+        ];
         $keys = [];
         foreach ($this->settings() as $setting) {
+            if (isset($boxManagerOnly[$setting[0]])) {
+                continue;
+            }
             $keys[] = 'MODULE_SHIPPING_ZENXELITESHIPPER_' . $setting[0];
         }
         return $keys;

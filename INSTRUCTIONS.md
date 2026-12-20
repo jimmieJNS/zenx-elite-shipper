@@ -79,7 +79,7 @@ tables).
   (such as 5 lb) is needed as a size proxy. Products with no
   dimensions entered cannot be fit-tested and get
   your-own-package Priority only. Own-box and over-70-lb
-  packages never fit flat-rate. Flex allowances: **USPS Priority Envelope Flex Allowance (in)** (default 0.5) and **USPS Priority Box Flex Allowance (in)** (default 0.25) add extra thickness only when fit-testing flat-rate envelopes/boxes, because envelopes bulge and box lids flex; footprints and rated container sizes stay true. Set either to 0 for strict inside dimensions. The container must still close within its normal folds. Flat-rate Priority shows the
+  packages never fit flat-rate. Flex allowances are edited in **Modules > zenX Elite Box Manager > Padding / Flex Allowance** (not in the module settings), where you enter your own measurements: **Envelope flex allowance (in)** (default 0.5) and **Box flex allowance (in)** (default 0.25) add extra thickness only when fit-testing flat-rate envelopes/boxes, because envelopes bulge and box lids flex; footprints and rated container sizes stay true. Set either to 0 for strict inside dimensions. The container must still close within its normal folds. Flat-rate Priority shows the
   container name only (no size/weight); your-own-package
   Priority always shows its box size and
   pounds, like the other carriers.

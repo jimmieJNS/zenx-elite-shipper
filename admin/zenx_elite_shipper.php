@@ -877,7 +877,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         zen_redirect(zenx_elite_url($params));
     };
     $isBoxAction = in_array($action,
-        ['box_save', 'box_delete', 'box_toggle'], true);
+        ['box_save', 'box_delete', 'box_toggle', 'box_flex_save'], true);
     if (!$isBoxAction && !zenx_elite_has_table('methods')) {
         $fail('The zenX Elite Shipper tables are not installed yet. '
             . 'Install/enable the module under Modules > Shipping first.');
@@ -1073,6 +1073,45 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $messageStack->add_session('Box saved: ' . $title . '.',
                 'success');
         }
+        zen_redirect(zenx_elite_url($boxBack));
+    } elseif ($action === 'box_flex_save') {
+        $boxBack = ['screen' => 'boxes'];
+        $boxQ = trim(zenx_elite_post('box_q'));
+        if ($boxQ !== '') {
+            $boxBack['box_q'] = $boxQ;
+        }
+        $flexFields = [
+            'USPS_PRIORITY_ENVELOPE_FLEX_INCHES' => [
+                'box_envelope_flex_inches',
+                'USPS Priority Envelope Flex Allowance (in)'],
+            'USPS_PRIORITY_BOX_FLEX_INCHES' => [
+                'box_box_flex_inches',
+                'USPS Priority Box Flex Allowance (in)'],
+        ];
+        $flexValues = [];
+        foreach ($flexFields as $suffix => [$field, $title]) {
+            $raw = trim(zenx_elite_post($field));
+            if ($raw === '' || !is_numeric($raw)) {
+                $fail('Enter both padding / flex allowances in inches '
+                    . '(0 to 2; 0 = strict inside dimensions).',
+                    $boxBack);
+            }
+            $value = max(0.0, min(2.0, (float)$raw));
+            $flexValues[$suffix] = [$title,
+                rtrim(rtrim(number_format($value, 4, '.', ''), '0'), '.')];
+            if ($flexValues[$suffix][1] === '') {
+                $flexValues[$suffix][1] = '0';
+            }
+        }
+        foreach ($flexValues as $suffix => [$title, $value]) {
+            zenx_elite_save_cfg($suffix, $value, $title);
+        }
+        $messageStack->add_session(
+            'Padding / flex allowances saved: envelope '
+            . $flexValues['USPS_PRIORITY_ENVELOPE_FLEX_INCHES'][1]
+            . ' in, box '
+            . $flexValues['USPS_PRIORITY_BOX_FLEX_INCHES'][1]
+            . ' in.', 'success');
         zen_redirect(zenx_elite_url($boxBack));
     } elseif ($action === 'geo_import' || $action === 'geo_clear') {
         if (!zenx_elite_has_table('postcode_geo')) {
@@ -1978,6 +2017,51 @@ box dimensions are what carriers rate. Products flagged
 ships-in-own-box always ship alone in their own dimensions. Turn the
 whole packer off with <strong>Use Box Manager</strong> under
 Modules &gt; Shipping &gt; zenX Elite Shipper.</p>
+<?php
+    $boxEnvelopeFlex = zenx_elite_db_cfg(
+        'USPS_PRIORITY_ENVELOPE_FLEX_INCHES');
+    $boxEnvelopeFlex = $boxEnvelopeFlex === null
+        || !is_numeric(trim($boxEnvelopeFlex)) ? '0.5'
+        : rtrim(rtrim(number_format(max(0.0, min(2.0,
+            (float)$boxEnvelopeFlex)), 4, '.', ''), '0'), '.');
+    $boxBoxFlex = zenx_elite_db_cfg('USPS_PRIORITY_BOX_FLEX_INCHES');
+    $boxBoxFlex = $boxBoxFlex === null
+        || !is_numeric(trim($boxBoxFlex)) ? '0.25'
+        : rtrim(rtrim(number_format(max(0.0, min(2.0,
+            (float)$boxBoxFlex)), 4, '.', ''), '0'), '.');
+?>
+<div class="panel" id="zenx-box-flex">
+<h3>Padding / Flex Allowance</h3>
+<p>Enter your own measurements for how much extra thickness USPS
+Priority flat-rate envelopes and boxes may bulge or flex when contents
+are fit-tested. The allowance is added to thickness only; the footprint
+and rated container size stay true. Set 0 for strict inside dimensions.
+The container must still close within its normal folds - this is your
+packing judgement, not a USPS guarantee. These measurements are edited
+here in Box Manager only.</p>
+<form method="post" autocomplete="off"
+      action="<?php echo zenx_elite_e(zenx_elite_url(['screen' => 'boxes'])); ?>">
+<?php echo $zenxEliteToken; ?>
+<input type="hidden" name="zenx_action" value="box_flex_save">
+<input type="hidden" name="box_q"
+  value="<?php echo zenx_elite_e($boxQuery); ?>">
+<table class="fields"><tbody>
+<?php
+    zenx_elite_field('Envelope flex allowance (in)',
+        zenx_elite_input('box_envelope_flex_inches', $boxEnvelopeFlex,
+            'type="number" min="0" max="2" step="0.01" inputmode="decimal"'),
+        'Extra envelope thickness allowed for bulge/padding. '
+        . 'Default 0.5 in.');
+    zenx_elite_field('Box flex allowance (in)',
+        zenx_elite_input('box_box_flex_inches', $boxBoxFlex,
+            'type="number" min="0" max="2" step="0.01" inputmode="decimal"'),
+        'Extra box thickness allowed for lid flex/padding. '
+        . 'Default 0.25 in.');
+?>
+</tbody></table>
+<p><button type="submit" class="btn btn-success">Save padding / flex</button></p>
+</form>
+</div>
 <details><summary>+ Add a box</summary>
 <form method="post" autocomplete="off"
       action="<?php echo zenx_elite_e(zenx_elite_url(['screen' => 'boxes'])); ?>">
