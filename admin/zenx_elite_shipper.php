@@ -909,7 +909,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             . '. Method order is the order methods are '
             . 'considered and shown.', 'success');
         $back = [];
-        foreach (['view', 'group', 'q'] as $k) {
+        foreach (['view', 'group', 'q', 'page', 'per_page'] as $k) {
             $v = trim(zenx_elite_post('back_' . $k));
             if ($v !== '') {
                 $back[$k] = $v;
@@ -933,7 +933,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 : 'disabled - it will not quote until enabled.'),
             'success');
         $back = [];
-        foreach (['view', 'group', 'q', 'page'] as $k) {
+        foreach (['view', 'group', 'q', 'page', 'per_page'] as $k) {
             $v = trim(zenx_elite_post('back_' . $k));
             if ($v !== '') {
                 $back[$k] = $v;
@@ -1936,6 +1936,10 @@ if ($zenxEliteScreen !== 'edit') {
     }
     $listGroup = trim(zenx_elite_get('group'));
     $listSearch = trim(zenx_elite_get('q'));
+    $listPerPage = trim(zenx_elite_get('per_page', '25'));
+    if (!in_array($listPerPage, ['25', '50', '100', 'all'], true)) {
+        $listPerPage = '25';
+    }
     $methodValues = [];
     $allValues = [];
     if (zenx_elite_has_table('method_selections')) {
@@ -1992,10 +1996,49 @@ if ($zenxEliteScreen !== 'edit') {
     }
     $filtered = $listGroup !== '' || $listSearch !== ''
         || $listView !== 'order';
-    $perPage = $filtered ? max(1, count($visible)) : 25;
+    // Every view paginates, filtered or not; Show All is opt-in.
+    $perPage = $listPerPage === 'all'
+        ? max(1, count($visible)) : (int)$listPerPage;
     $pageCount = max(1, (int)ceil(count($visible) / $perPage));
     $page = min($pageCount, max(1, (int)zenx_elite_get('page', '1')));
     $pageMethods = array_slice($visible, ($page - 1) * $perPage, $perPage);
+    $paginationHtml = static function () use (
+        $page, $pageCount, $perPage, $visible,
+        $listView, $listGroup, $listSearch, $listPerPage) {
+        if ($visible === []) {
+            return '';
+        }
+        $url = static function ($p, $pp = null) use (
+            $listView, $listGroup, $listSearch, $listPerPage) {
+            return zenx_elite_e(zenx_elite_url(array_filter([
+                'page' => $p, 'view' => $listView,
+                'group' => $listGroup, 'q' => $listSearch,
+                'per_page' => $pp ?? $listPerPage])));
+        };
+        $from = ($page - 1) * $perPage + 1;
+        $to = min(count($visible), $page * $perPage);
+        $html = '<p class="method-pagination">Showing ' . $from
+            . '-' . $to . ' of ' . count($visible)
+            . ' method(s) &middot; Page ' . $page . ' of '
+            . $pageCount . ' ';
+        if ($page > 1) {
+            $html .= '<a class="btn btn-default btn-sm" href="'
+                . $url($page - 1) . '">&laquo; Prev</a> ';
+        }
+        for ($p = 1; $p <= $pageCount; $p++) {
+            $html .= $p === $page
+                ? '<strong>' . $p . '</strong> '
+                : '<a href="' . $url($p) . '">' . $p . '</a> ';
+        }
+        if ($page < $pageCount) {
+            $html .= '<a class="btn btn-default btn-sm" href="'
+                . $url($page + 1) . '">Next &raquo;</a> ';
+        }
+        $html .= $listPerPage === 'all'
+            ? '<a href="' . $url(1, '25') . '">Show 25 per page</a>'
+            : '<a href="' . $url(1, 'all') . '">Show All</a>';
+        return $html . '</p>';
+    };
     // Grouped view: [heading => methods], a method with several
     // custom-field values appears under each of its values.
     $groupedMethods = null;
@@ -2021,6 +2064,23 @@ if ($zenxEliteScreen !== 'edit') {
         foreach (zenx_elite_rows("SELECT method_ref, COUNT(*) AS c FROM "
             . zenx_elite_table('regions') . " GROUP BY method_ref") as $r) {
             $regionCounts[(int)$r['method_ref']] = (int)$r['c'];
+        }
+    }
+    // Rate tables per method for the summary expander, so the table
+    // can be read without opening Edit. One query for visible methods.
+    $regionRates = [];
+    if (zenx_elite_has_table('regions') && $pageMethods !== []) {
+        $visibleRefs = implode(',', array_unique(array_map(
+            static function ($m) { return (int)$m['method_ref']; },
+            $pageMethods)));
+        $rateOrder = zenx_elite_has_col('regions', 'sort_order')
+            ? 'method_ref ASC, sort_order ASC, region ASC, id ASC'
+            : 'method_ref ASC, region ASC, id ASC';
+        foreach (zenx_elite_rows(
+            "SELECT * FROM " . zenx_elite_table('regions')
+            . " WHERE method_ref IN (" . $visibleRefs . ")"
+            . " ORDER BY " . $rateOrder) as $r) {
+            $regionRates[(int)$r['method_ref']][] = $r;
         }
     }
     if (zenx_elite_has_table('method_selections')) {
@@ -2066,6 +2126,15 @@ Carrier calculators are invoked from a region's table of rates with the
     echo zenx_elite_e($v); ?></option>
 <?php } ?>
 </select></label>
+<label>Per page
+<select name="per_page">
+<?php foreach (['25' => '25', '50' => '50', '100' => '100',
+        'all' => 'Show All'] as $ppValue => $ppLabel) { ?>
+<option value="<?php echo $ppValue; ?>"<?php
+    echo $listPerPage === $ppValue ? ' selected' : ''; ?>><?php
+    echo $ppLabel; ?></option>
+<?php } ?>
+</select></label>
 <label>Search <input type="text" class="form-control zenx-elite-editable"
   autocomplete="off" name="q" value="<?php
     echo zenx_elite_e($listSearch); ?>" placeholder="e.g. Stock"
@@ -2091,6 +2160,7 @@ first).</div>
 <input type="hidden" name="zenx_action" value="method_insert">
 <button type="submit" class="btn btn-primary">Insert</button>
 </form>
+<?php echo $paginationHtml(); ?>
 <?php if ($methods === []) { ?>
 <p>No methods yet. Insert the first method below.</p>
 <?php }
@@ -2146,6 +2216,9 @@ first).</div>
     echo zenx_elite_e($listGroup); ?>">
 <input type="hidden" name="back_q" value="<?php
     echo zenx_elite_e($listSearch); ?>">
+<input type="hidden" name="back_page" value="<?php echo $page; ?>">
+<input type="hidden" name="back_per_page" value="<?php
+    echo zenx_elite_e($listPerPage); ?>">
 <button type="submit" class="btn btn-default btn-sm"><?php
     echo $moveLabel; ?></button>
 </form>
@@ -2169,6 +2242,8 @@ first).</div>
 <input type="hidden" name="back_q" value="<?php
     echo zenx_elite_e($listSearch); ?>">
 <input type="hidden" name="back_page" value="<?php echo $page; ?>">
+<input type="hidden" name="back_per_page" value="<?php
+    echo zenx_elite_e($listPerPage); ?>">
 <button type="submit" class="btn btn-default btn-sm"><?php
     echo (isset($method['enabled']) && empty($method['enabled']))
         ? 'Enable' : 'Disable'; ?></button>
@@ -2205,6 +2280,29 @@ first).</div>
                 : 'Not set (Zen Cart shipping origin ZIP)'));
         zenx_elite_field('Regions',
             (int)($regionCounts[$ref] ?? 0) . ' region(s)');
+        $rateLines = [];
+        foreach (($regionRates[$ref] ?? []) as $rr) {
+            $rrLabel = trim((string)($rr['admin_title'] ?? ''));
+            if ($rrLabel === '') {
+                $rrLabel = trim(strip_tags(
+                    (string)($rr['region_title'] ?? '')));
+            }
+            if ($rrLabel === '') {
+                $rrLabel = 'Region ' . (int)($rr['region'] ?? 0);
+            }
+            $rrTable = trim((string)($rr['table_of_rates'] ?? ''));
+            $rateLines[] = '<div style="margin-bottom:6px"><strong>'
+                . zenx_elite_e($rrLabel) . ':</strong> '
+                . ($rrTable !== ''
+                    ? '<code style="white-space:pre-wrap;'
+                        . 'word-break:break-all">'
+                        . zenx_elite_e($rrTable) . '</code>'
+                    : '<em>(blank rate table)</em>')
+                . '</div>';
+        }
+        zenx_elite_field('Rate Table(s)',
+            $rateLines !== [] ? implode('', $rateLines)
+                : '<em>No regions</em>');
         zenx_elite_field('Availability',
             zenx_elite_e(zenx_elite_availability_summary($method)));
 ?>
@@ -2219,20 +2317,7 @@ first).</div>
 </details>
 </div>
 <?php } } ?>
-<?php if ($pageCount > 1) { ?>
-<p>Page:
-<?php for ($p = 1; $p <= $pageCount; $p++) {
-        if ($p === $page) {
-            echo ' <strong>' . $p . '</strong>';
-        } else {
-            echo ' <a href="' . zenx_elite_e(zenx_elite_url(
-                array_filter(['page' => $p, 'view' => $listView,
-                    'group' => $listGroup, 'q' => $listSearch])))
-                . '">' . $p . '</a>';
-        }
-    } ?>
-</p>
-<?php } ?>
+<?php echo $paginationHtml(); ?>
 <form method="post" action="<?php echo zenx_elite_e(zenx_elite_url()); ?>"
       class="method-insert">
 <?php echo $zenxEliteToken; ?>
