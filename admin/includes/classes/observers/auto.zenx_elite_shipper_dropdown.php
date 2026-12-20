@@ -2,7 +2,7 @@
 /**
  * zenX Elite Shipper product-edit integration.
  *
- * Adds only the two documented product-page inputs, at the bottom
+ * Adds the documented product-page inputs, at the bottom
  * of the product edit page, with no core edits:
  *
  *  1. Custom product field dropdown — shown when a custom field
@@ -20,6 +20,10 @@
  *     column (1 = always free, 3 = never free, 0 = neither),
  *     honoured by the module when Honour Always/Never Free
  *     Shipping Product Flags is on.
+ *  4. Units Per Pallet — only when no product-fields plugin
+ *     (zenX Product Fields / Numinix Product Fields) is
+ *     providing that field; stored in products_pallet_qty,
+ *     which the installer adds automatically when missing.
  *
  * No shipping-tag dropdown, auto-tag fields or fixed-rate
  * fields: those are not part of the method/region model.
@@ -410,6 +414,101 @@ class zcObserverZenxEliteShipperDropdown extends base
         }
     }
 
+    /** Is a product-fields plugin already providing Units Per Pallet? */
+    private function productFieldsPresent(array $extraProductInputs): bool
+    {
+        foreach ($extraProductInputs as $existing) {
+            if ((string)($existing['label']['field_name'] ?? '')
+                    === 'products_pallet_qty') {
+                return true;
+            }
+        }
+        if (defined('NUMINIX_PRODUCT_FIELDS_VERSION')
+            || class_exists('ZenxProductFieldsManager', false)) {
+            return true;
+        }
+        global $db;
+        try {
+            $table = (defined('DB_PREFIX') ? DB_PREFIX : '')
+                . 'plugin_control';
+            $row = $db->Execute(
+                "SELECT unique_key FROM " . $table
+                . " WHERE unique_key IN ('ZenxProductFields',"
+                . " 'NuminixProductFields') AND status = 1 LIMIT 1");
+            return !$row->EOF;
+        } catch (Throwable $e) {
+            return false;
+        }
+    }
+
+    /** Units Per Pallet field (skipped when Product Fields has it). */
+    private function renderUnitsPerPallet(
+        array &$extraProductInputs, int $productsId): void
+    {
+        if (!$this->columnExists('products_pallet_qty')
+            || $this->productFieldsPresent($extraProductInputs)) {
+            return;
+        }
+        global $db;
+        $current = '';
+        if ($productsId > 0) {
+            try {
+                $row = $db->Execute(
+                    "SELECT products_pallet_qty FROM " . TABLE_PRODUCTS
+                    . " WHERE products_id = " . $productsId . " LIMIT 1");
+                if (!$row->EOF) {
+                    $v = (float)($row->fields['products_pallet_qty'] ?? 0);
+                    $current = $v > 0
+                        ? rtrim(rtrim(number_format($v, 2, '.', ''), '0'), '.')
+                        : '';
+                }
+            } catch (Throwable $e) {
+            }
+        }
+        $extraProductInputs[] = [
+            'label' => ['text' => 'Units Per Pallet:',
+                'field_name' => 'zenx_elite_units_per_pallet'],
+            'input' => zen_draw_input_field(
+                'zenx_elite_units_per_pallet', $current,
+                'class="form-control"')
+                . zen_draw_hidden_field(
+                    'zenx_elite_units_per_pallet_present', '1')
+                . '<div class="help-block">How many units of this '
+                . 'product fit on one pallet. zenX Elite Shipper '
+                . 'uses it for freight pallet counts. Blank or 0 = '
+                . 'not set. (If you install zenX Product Fields or '
+                . 'Numinix Product Fields, that plugin shows this '
+                . 'same field instead.)</div>',
+        ];
+    }
+
+    private function saveUnitsPerPallet(int $productsId): void
+    {
+        if (!isset($_POST['zenx_elite_units_per_pallet_present'])
+            || !isset($_POST['zenx_elite_units_per_pallet'])
+            || !is_scalar($_POST['zenx_elite_units_per_pallet'])
+            || !$this->columnExists('products_pallet_qty')
+            || $this->productFieldsPresent([])) {
+            return;
+        }
+        $raw = trim(str_replace(',', '',
+            (string)$_POST['zenx_elite_units_per_pallet']));
+        if ($raw === '') {
+            $value = '0.00';
+        } elseif (is_numeric($raw) && (float)$raw >= 0) {
+            $value = number_format((float)$raw, 2, '.', '');
+        } else {
+            return; // invalid input leaves saved value untouched
+        }
+        global $db;
+        try {
+            $db->Execute("UPDATE " . TABLE_PRODUCTS
+                . " SET products_pallet_qty = " . $value
+                . " WHERE products_id = " . $productsId);
+        } catch (Throwable $e) {
+        }
+    }
+
     public function update(
         &$class, $eventID, $paramsArray = [], &$extraProductInputs = null)
     {
@@ -432,6 +531,8 @@ class zcObserverZenxEliteShipperDropdown extends base
                 $extraProductInputs, $productsId);
             $this->renderIndividualRateFields(
                 $extraProductInputs, $productsId);
+            $this->renderUnitsPerPallet(
+                $extraProductInputs, $productsId);
             return;
         }
         if ($eventID === 'NOTIFY_MODULES_UPDATE_PRODUCT_END') {
@@ -442,6 +543,7 @@ class zcObserverZenxEliteShipperDropdown extends base
             $this->saveCustomField($productsId);
             $this->saveFreeShippingFlags($productsId);
             $this->saveIndividualRateFields($productsId);
+            $this->saveUnitsPerPallet($productsId);
         }
     }
 }

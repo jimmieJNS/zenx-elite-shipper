@@ -248,6 +248,15 @@ note. An optional **Freight Calculator Class** setting (or per-region
 `calculator_class`) can override the bundled calculator with a PHP class
 exposing `public static function quote(array $context): array`.
 
+**Units Per Pallet:** freight pallet counts read the
+`products_pallet_qty` product column. You do not need a separate
+plugin for it: the Elite installer adds that column automatically
+when it is missing, and Elite shows a **Units Per Pallet** field on
+the admin product edit page. If you already use **zenX Product
+Fields** or **Numinix Product Fields**, that plugin provides the
+same field (same column, same label) and Elite leaves it to that
+plugin — values you already entered are used as-is.
+
 **ShipStation freight (Rate Source = shipstation):** freight flags quote
 through the freight provider connected in ShipStation
 (`POST /v2/freight/quotes`, quote only — no freight is booked), using the

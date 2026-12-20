@@ -1347,6 +1347,18 @@ class zenxeliteshipper extends base
             $this->_columnCache[TABLE_PRODUCTS
                 . '.product_is_always_free_shipping'] = true;
         }
+        // Units Per Pallet: freight pallet counts read this column.
+        // Added automatically when missing so no separate product
+        // fields plugin is required (zenX Product Fields and
+        // Numinix Product Fields use the same column/label).
+        if (!$this->columnExists(TABLE_PRODUCTS,
+                'products_pallet_qty')) {
+            $db->Execute("ALTER TABLE " . TABLE_PRODUCTS
+                . " ADD COLUMN products_pallet_qty"
+                . " decimal(10,2) NOT NULL DEFAULT 0.00");
+            $this->_columnCache[TABLE_PRODUCTS
+                . '.products_pallet_qty'] = true;
+        }
         foreach ($this->individualRateColumns() as $column) {
             if (!$this->columnExists(TABLE_PRODUCTS, $column)) {
                 $db->Execute("ALTER TABLE " . TABLE_PRODUCTS

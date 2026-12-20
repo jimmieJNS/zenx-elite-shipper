@@ -84,6 +84,15 @@ Full documentation: **INSTRUCTIONS.md** (also INSTRUCTIONS.html).
   own boxes. An optional **Freight Calculator Class** override can
   replace freight rating for both sources.
 
+**Units Per Pallet:** freight pallet counts read the
+`products_pallet_qty` product column. You do not need a separate
+plugin for it: the Elite installer adds that column automatically
+when it is missing, and Elite shows a **Units Per Pallet** field on
+the admin product edit page. If you already use **zenX Product
+Fields** or **Numinix Product Fields**, that plugin provides the
+same field (same column, same label) and Elite leaves it to that
+plugin — values you already entered are used as-is.
+
 There is no aggregator account, vendor-origin routing, pickup-address list,
 free-shipping rule, zenX insurance module, or demo mode in this package —
 methods, regions and rate tables express the shipping offer.
@@ -218,7 +227,8 @@ methods, regions and rate tables express the shipping offer.
    `_carrier_configs`, `_method_selections`, `_postcode_geo`,
    `_method_usage`, `_boxes`, with your `DB_PREFIX`), registers
    **Modules > zenX Elite Shipper**, and adds the configured custom product
-   field / individual-rate columns when missing.
+   field / individual-rate columns and the `products_pallet_qty`
+   (Units Per Pallet) column when missing.
 4. **Modules > Shipping:** install **zenX Elite Shipper** (code
    `zenxeliteshipper`); it ships disabled with blank carrier credentials. Enter
    direct UPS/USPS/FedEx/Freightquote credentials (sandbox mode first), or a
