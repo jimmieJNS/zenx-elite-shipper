@@ -1891,6 +1891,19 @@ function zenx_elite_radio($name, $value, $current, $label)
   position:relative;z-index:2}
 .zenx-elite input[type="text"],.zenx-elite input[type="search"],
 .zenx-elite textarea{cursor:text}
+/* Method list filter bar: keep every control inside its own box at
+   tablet widths so the bar's border cannot stray into the Insert
+   row below it. */
+.zenx-elite .method-filter{display:flex;flex-wrap:wrap;
+  gap:10px 14px;align-items:flex-end;margin:12px 0;padding:12px;
+  border:1px solid #ccc;clear:both;overflow:hidden}
+.zenx-elite .method-filter label{display:flex;flex-direction:column;
+  gap:4px;margin:0;border:0;max-width:100%}
+.zenx-elite .method-filter select,.zenx-elite .method-filter input{
+  max-width:100%}
+.zenx-elite .method-filter .method-filter-note{flex-basis:100%}
+.zenx-elite .method-insert{clear:both;margin:12px 0;padding:0;
+  border:0}
 </style>
 </head>
 <body>
@@ -2036,7 +2049,7 @@ Carrier calculators are invoked from a region's table of rates with the
 <code>ups</code>, <code>usps</code>, <code>fedex</code> or
 <code>freight</code> rate flag.</p>
 <form method="get" action="<?php echo zenx_elite_e(zenx_elite_url()); ?>"
-      style="margin:12px 0;padding:10px;border:1px solid #ccc">
+      class="method-filter">
 <input type="hidden" name="cmd" value="zenx_elite_shipper">
 <label>Show
 <select name="view">
@@ -2061,10 +2074,9 @@ Carrier calculators are invoked from a region's table of rates with the
 <?php if ($filtered) { ?>
 <a class="btn btn-default btn-sm" href="<?php
     echo zenx_elite_e(zenx_elite_url()); ?>">Clear</a>
-<strong><?php echo count($visible); ?> of <?php echo count($methods); ?>
-method(s)</strong>
+<strong><?php echo count($visible); ?> of <?php echo count($methods); ?> method(s)</strong>
 <?php } ?>
-<div style="margin-top:6px">Grouping, filtering and Name A-Z only change
+<div class="method-filter-note">Grouping, filtering and Name A-Z only change
 this list. The number beside each method is its real position in method
 order; use the <strong>Move Up / Move Down</strong> buttons beside each
 method to change that order. <strong>Clone</strong> duplicates a method
@@ -2074,7 +2086,7 @@ with its regions, selections and calculator configurations (it asks
 first).</div>
 </form>
 <form method="post" action="<?php echo zenx_elite_e(zenx_elite_url()); ?>"
-      style="margin:12px 0">
+      class="method-insert">
 <?php echo $zenxEliteToken; ?>
 <input type="hidden" name="zenx_action" value="method_insert">
 <button type="submit" class="btn btn-primary">Insert</button>
@@ -2222,7 +2234,7 @@ first).</div>
 </p>
 <?php } ?>
 <form method="post" action="<?php echo zenx_elite_e(zenx_elite_url()); ?>"
-      style="margin:12px 0">
+      class="method-insert">
 <?php echo $zenxEliteToken; ?>
 <input type="hidden" name="zenx_action" value="method_insert">
 <button type="submit" class="btn btn-primary">Insert</button>
