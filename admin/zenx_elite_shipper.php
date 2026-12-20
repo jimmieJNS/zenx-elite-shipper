@@ -1024,6 +1024,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($boxQ !== '') {
             $boxBack['box_q'] = $boxQ;
         }
+        $boxBackPage = max(1, (int)zenx_elite_post('box_page', '1'));
+        if ($boxBackPage > 1) {
+            $boxBack['box_page'] = $boxBackPage;
+        }
+        $boxBackPerPage = trim(zenx_elite_post('box_per_page', '25'));
+        if (in_array($boxBackPerPage, ['25', '50', '100', 'all'], true)
+            && $boxBackPerPage !== '25') {
+            $boxBack['box_per_page'] = $boxBackPerPage;
+        }
         $boxId = (int)zenx_elite_post('box_id', '0');
         if ($action === 'box_delete') {
             if ($boxId > 0) {
@@ -1079,6 +1088,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $boxQ = trim(zenx_elite_post('box_q'));
         if ($boxQ !== '') {
             $boxBack['box_q'] = $boxQ;
+        }
+        $boxBackPage = max(1, (int)zenx_elite_post('box_page', '1'));
+        if ($boxBackPage > 1) {
+            $boxBack['box_page'] = $boxBackPage;
+        }
+        $boxBackPerPage = trim(zenx_elite_post('box_per_page', '25'));
+        if (in_array($boxBackPerPage, ['25', '50', '100', 'all'], true)
+            && $boxBackPerPage !== '25') {
+            $boxBack['box_per_page'] = $boxBackPerPage;
         }
         $flexFields = [
             'USPS_PRIORITY_ENVELOPE_FLEX_INCHES' => [
@@ -1983,7 +2001,12 @@ if ($zenxEliteScreen === 'boxes') {
     $boxCount = 0;
     $boxActive = 0;
     $boxRows = [];
+    $boxFiltered = 0;
     $boxQuery = trim(zenx_elite_get('box_q'));
+    $boxPerPageChoice = trim(zenx_elite_get('box_per_page', '25'));
+    if (!in_array($boxPerPageChoice, ['25', '50', '100', 'all'], true)) {
+        $boxPerPageChoice = '25';
+    }
     if (zenx_elite_has_table('boxes')) {
         $rows = zenx_elite_rows("SELECT COUNT(*) AS c, "
             . "COALESCE(SUM(status = 1), 0) AS a FROM "
@@ -1998,11 +2021,61 @@ if ($zenxEliteScreen === 'boxes') {
                 . " OR CAST(width AS CHAR) LIKE " . $like
                 . " OR CAST(height AS CHAR) LIKE " . $like;
         }
+        $countRows = zenx_elite_rows(
+            "SELECT COUNT(*) AS c FROM "
+            . zenx_elite_table('boxes') . $where);
+        $boxFiltered = (int)($countRows[0]['c'] ?? 0);
+    }
+    $boxPerPage = $boxPerPageChoice === 'all'
+        ? max(1, $boxFiltered) : (int)$boxPerPageChoice;
+    $boxPageCount = max(1, (int)ceil($boxFiltered / $boxPerPage));
+    $boxPage = min($boxPageCount,
+        max(1, (int)zenx_elite_get('box_page', '1')));
+    if (zenx_elite_has_table('boxes')) {
         $boxRows = zenx_elite_rows(
             "SELECT id, title, length, width, height, weight, status FROM "
             . zenx_elite_table('boxes') . $where
-            . " ORDER BY volume ASC, length ASC LIMIT 100");
+            . " ORDER BY volume ASC, length ASC LIMIT "
+            . $boxPerPage . " OFFSET "
+            . (($boxPage - 1) * $boxPerPage));
     }
+    $boxPaginationHtml = static function () use (
+        $boxPage, $boxPageCount, $boxPerPage, $boxFiltered,
+        $boxQuery, $boxPerPageChoice) {
+        if ($boxFiltered === 0) {
+            return '';
+        }
+        $url = static function ($pg, $pp = null) use (
+            $boxQuery, $boxPerPageChoice) {
+            return zenx_elite_e(zenx_elite_url(array_filter([
+                'screen' => 'boxes', 'box_page' => $pg,
+                'box_q' => $boxQuery,
+                'box_per_page' => $pp ?? $boxPerPageChoice])));
+        };
+        $from = ($boxPage - 1) * $boxPerPage + 1;
+        $to = min($boxFiltered, $boxPage * $boxPerPage);
+        $html = '<p class="box-pagination">Showing ' . $from
+            . '-' . $to . ' of ' . $boxFiltered
+            . ' box(es), smallest first &middot; Page ' . $boxPage
+            . ' of ' . $boxPageCount . ' ';
+        if ($boxPage > 1) {
+            $html .= '<a class="btn btn-default btn-sm" href="'
+                . $url($boxPage - 1) . '">&laquo; Prev</a> ';
+        }
+        for ($pg = 1; $pg <= $boxPageCount; $pg++) {
+            $html .= $pg === $boxPage
+                ? '<strong>' . $pg . '</strong> '
+                : '<a href="' . $url($pg) . '">' . $pg . '</a> ';
+        }
+        if ($boxPage < $boxPageCount) {
+            $html .= '<a class="btn btn-default btn-sm" href="'
+                . $url($boxPage + 1) . '">Next &raquo;</a> ';
+        }
+        $html .= $boxPerPageChoice === 'all'
+            ? '<a href="' . $url(1, '25') . '">Show 25 per page</a>'
+            : '<a href="' . $url(1, 'all') . '">Show All</a>';
+        return $html . '</p>';
+    };
     $boxNum = static function ($v) {
         return rtrim(rtrim(number_format((float)$v, 2, '.', ''), '0'), '.');
     };
@@ -2045,6 +2118,10 @@ here in Box Manager only.</p>
 <input type="hidden" name="zenx_action" value="box_flex_save">
 <input type="hidden" name="box_q"
   value="<?php echo zenx_elite_e($boxQuery); ?>">
+<input type="hidden" name="box_page"
+  value="<?php echo $boxPage; ?>">
+<input type="hidden" name="box_per_page"
+  value="<?php echo zenx_elite_e($boxPerPageChoice); ?>">
 <table class="fields"><tbody>
 <?php
     zenx_elite_field('Envelope flex allowance (in)',
@@ -2091,15 +2168,21 @@ here in Box Manager only.</p>
   class="form-control zenx-elite-editable" name="box_q"
   value="<?php echo zenx_elite_e($boxQuery); ?>"
   placeholder="e.g. 12x12" style="max-width:260px;display:inline-block"></label>
+<label>Per page
+<select name="box_per_page">
+<?php foreach (['25', '50', '100', 'all'] as $pp) { ?>
+<option value="<?php echo $pp; ?>"<?php
+    echo $boxPerPageChoice === $pp ? ' selected' : ''; ?>><?php
+    echo $pp === 'all' ? 'Show All' : $pp; ?></option>
+<?php } ?>
+</select></label>
 <button type="submit" class="btn btn-primary btn-sm">Search</button>
 <?php if ($boxQuery !== '') { ?>
 <a class="btn btn-default btn-sm" href="<?php
     echo zenx_elite_e(zenx_elite_url(['screen' => 'boxes'])); ?>">Clear</a>
 <?php } ?>
-<span>Showing <?php echo count($boxRows); ?> box(es), smallest first<?php
-    echo count($boxRows) >= 100 ? ' (first 100 - search to narrow)' : '';
-?>.</span>
 </form>
+<?php echo $boxPaginationHtml(); ?>
 <table class="table table-striped">
 <tr><th>Box</th><th>Dimensions (in)</th><th>Max lb</th><th>Active</th>
 <th>Controls</th></tr>
@@ -2117,6 +2200,10 @@ here in Box Manager only.</p>
 <input type="hidden" name="box_id" value="<?php echo (int)$box['id']; ?>">
 <input type="hidden" name="box_q"
   value="<?php echo zenx_elite_e($boxQuery); ?>">
+<input type="hidden" name="box_page"
+  value="<?php echo $boxPage; ?>">
+<input type="hidden" name="box_per_page"
+  value="<?php echo zenx_elite_e($boxPerPageChoice); ?>">
 <button type="submit" class="btn btn-default btn-sm"><?php
     echo (int)$box['status'] === 1 ? 'Disable' : 'Enable'; ?></button>
 </form>
@@ -2128,6 +2215,10 @@ here in Box Manager only.</p>
 <input type="hidden" name="box_id" value="<?php echo (int)$box['id']; ?>">
 <input type="hidden" name="box_q"
   value="<?php echo zenx_elite_e($boxQuery); ?>">
+<input type="hidden" name="box_page"
+  value="<?php echo $boxPage; ?>">
+<input type="hidden" name="box_per_page"
+  value="<?php echo zenx_elite_e($boxPerPageChoice); ?>">
 <table class="fields"><tbody>
 <?php
     zenx_elite_field('Box name',
@@ -2152,6 +2243,7 @@ here in Box Manager only.</p>
 </td></tr>
 <?php } ?>
 </table>
+<?php echo $boxPaginationHtml(); ?>
 </div>
 <?php } elseif ($zenxEliteScreen !== 'edit') {
     /* ---------------- Method Management ---------------- */
