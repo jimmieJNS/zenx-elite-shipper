@@ -2,7 +2,9 @@
 
 **Version:** v1.1.0. **Requires:** Zen Cart 2.2.0–2.2.2 and PHP 8.0 or newer.
 **Support thread:** https://www.zen-cart.com/threads/207576
-**Source:** https://github.com/jimmieJNS/zenx-elite-shipper
+
+
+> **Declared value, not zenX insurance:** Elite has no zenX Shipping Insurance module and adds no insurance premium or order-total charge of its own. A declared value (module setting blank = none, a number = per package, `subtotal` = package share of the shipment subtotal; per-region carrier field blank = inherit the module setting) is passed to the carrier (ShipStation `insured_value`, or direct UPS/FedEx/USPS declared value). If the carrier charges a declared-value fee, that fee is part of the carrier rate returned and is included in the shipping rate shown — it is not a separate zenX charge.
 
 Complete method/region shipping configuration for Zen Cart, with a classic
 method-and-region configuration model. Define unlimited ordered
@@ -49,7 +51,7 @@ Full documentation: **INSTRUCTIONS.md** (also INSTRUCTIONS.html).
   that leg (numbered messages supported); live flags `ups` / `usps` /
   `fedex`; individual rates via `products_table_value[column]` with
   per-region columns. Free shipping is a zero rate; markup/handling/
-  insurance-style charges are region surcharge tables.
+  extra charges are region surcharge tables.
   Dimension tables test contents size in inches (longest / middle /
   shortest side, before Box Manager carton choice), e.g.
   `<length>0-11:usps,11.01-*:ups</length>` for a Priority Mail envelope;
@@ -83,7 +85,7 @@ Full documentation: **INSTRUCTIONS.md** (also INSTRUCTIONS.html).
   replace freight rating for both sources.
 
 There is no aggregator account, vendor-origin routing, pickup-address list,
-free-shipping rule, insurance checkbox, or demo mode in this package —
+free-shipping rule, zenX insurance module, or demo mode in this package —
 methods, regions and rate tables express the shipping offer.
 
 - **USPS Priority Mail packaging choice** — **USPS Priority Mail

@@ -16,7 +16,7 @@
  * Box Manager is incorporated below Method Management: loose
  * items pack into the smallest active box that fits, own-box
  * products ship alone. There are deliberately no vendor
- * origins, pickup addresses, insurance, processing days or
+ * origins, pickup addresses, a zenX insurance module, processing days or
  * auto-tag tools here: carrier calculators
  * (UPS, USPS, FedEx, Freight) are configured per region, with a
  * source country/postcode per calculator, and invoked from a
@@ -2232,7 +2232,7 @@ first).</div>
 <p>Geolocation regions measure the distance from the store to the
 customer's postcode, which needs postcode coordinates. Import CSV lines
 of <code>country,prefix,latitude,longitude</code> (for example
-<code>US,62701,39.781,-89.650</code>); existing rows for the same
+<code>US,34652,28.244,-82.719</code>); existing rows for the same
 country/prefix are replaced.</p>
 <form method="post" action="<?php echo zenx_elite_e(zenx_elite_url()); ?>">
 <?php echo $zenxEliteToken; ?>
@@ -2679,7 +2679,7 @@ the same values appear in the product edit dropdown.</small></p>
                 zenx_elite_input($prefix . '[region_title]',
                     $region['region_title'] ?? ''),
                 'Pickup location: shown automatically after the '
-                . 'method title (e.g. Pickup at Vendor Warehouse - Vendor '
+                . 'method title (e.g. Pickup at A&M Supply - A&M '
                 . 'Orlando), or place it yourself with the '
                 . '{region_title} tag in the Method Title.');
             zenx_elite_field('Definition Method',
@@ -2819,7 +2819,7 @@ the same values appear in the product edit dropdown.</small></p>
                 . '&lt;length&gt;, &lt;width&gt;, &lt;height&gt;, '
                 . '&lt;shipping&gt; (the calculated rate), '
                 . '&lt;weight&gt; or &lt;numpackages&gt;. This is also '
-                . 'the handling/insurance mechanism.');
+                . 'the handling / extra-charge mechanism.');
             zenx_elite_field('Surcharge/Discount Title',
                 zenx_elite_input($prefix . '[surcharge_title]',
                     $region['surcharge_title'] ?? ''),

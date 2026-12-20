@@ -39,7 +39,7 @@
  * come from: direct with the store's own carrier credentials,
  * or ShipStation v2 with a ShipStation API key. With no
  * credentials entered for the chosen source a carrier flag
- * simply yields no rate. Markup/handling/insurance-style charges are expressed
+ * simply yields no rate. Markup/handling/extra charges are expressed
  * as region surcharge tables; free shipping is a zero rate.
  *
  * One deliberate addition beyond that model: a minimal freight
@@ -1090,7 +1090,7 @@ class zenxeliteshipper extends base
                 continue;
             }
             if (preg_match('/^([A-Za-z]{2}):(.+)$/', $entry, $m)) {
-                // "US:62701" = country gate + postcode;
+                // "US:34652" = country gate + postcode;
                 // "GB:!BT" negates that postcode prefix in GB.
                 $gate = strtoupper($m[1]);
                 $value = trim($m[2]);
@@ -2616,8 +2616,8 @@ class zenxeliteshipper extends base
                 ? 'Shipping' : $fallback;
         }
         // Converted pickup titles can repeat the city in both
-        // lines, e.g. "Pickup at Our Store - Springfield<br>
-        // 100 Main St, Springfield, IL 62701". Keep the full
+        // lines, e.g. "Pickup at Our Store - New Port Richey<br>
+        // 7105 US-19, New Port Richey, FL 34652". Keep the full
         // address line and drop the repeated trailing city.
         if (preg_match('/^(.*?)(\s*[-–—]\s*)([^<]{2,80})'
                 . '(<br\s*\/?>.*)$/is', $rendered, $pickupParts)
@@ -3327,8 +3327,8 @@ class zenxeliteshipper extends base
 
     /**
      * Customer-facing origin label for one leg of a mixed cart,
-     * e.g. "Our Store (Springfield, IL)" or
-     * "Vendor Warehouse (Shelbyville, IL)". Derived from the method
+     * e.g. "Our Store (New Port Richey, FL)" or
+     * "A&M Supply (Pinellas Park, FL)". Derived from the method
      * admin title and its Source city/state; a pickup region's
      * centre (branch) city wins over the method source, because
      * that is where the customer actually collects. Stock /
@@ -3443,12 +3443,12 @@ class zenxeliteshipper extends base
      * column is plainly the sum of the shipment prices:
      *   2 shipments — Total shipping $6.01
      *
-     *   Shipment 1 — from Our Store (Springfield, IL) — $6.01
+     *   Shipment 1 — from Our Store (New Port Richey, FL) — $6.01
      *     USPS Ground Advantage …
      *     Processing: 2 days | ETA: arrive by …
      *
-     *   Shipment 2 — from Vendor Warehouse (Shelbyville, IL) — $0.00
-     *     Pickup at Vendor Warehouse
+     *   Shipment 2 — from A&M Supply (Pinellas Park, FL) — $0.00
+     *     Pickup at A&M Supply
      */
     public static function mixedComboTitle(array $legs): string
     {
@@ -8434,7 +8434,7 @@ class zenxeliteshipper extends base
             $extraServices[] = 911; // Adult Signature Required
         }
         if (($config['declared_value'] ?? null) !== null) {
-            $extraServices[] = 930; // Insurance
+            $extraServices[] = 930; // USPS declared-value extra service
         }
         $request = [
             'originZIPCode' => substr(preg_replace('/[^0-9]/', '',

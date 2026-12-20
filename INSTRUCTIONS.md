@@ -3,6 +3,9 @@
 **Version:** v1.1.0. **Requires:** Zen Cart 2.2.0–2.2.2 and PHP 8.0 or newer.
 **Support thread:** https://www.zen-cart.com/threads/207576
 
+
+> **Declared value, not zenX insurance:** Elite has no zenX Shipping Insurance module and adds no insurance premium or order-total charge of its own. A declared value (module setting blank = none, a number = per package, `subtotal` = package share of the shipment subtotal; per-region carrier field blank = inherit the module setting) is passed to the carrier (ShipStation `insured_value`, or direct UPS/FedEx/USPS declared value). If the carrier charges a declared-value fee, that fee is part of the carrier rate returned and is included in the shipping rate shown — it is not a separate zenX charge.
+
 zenX Elite Shipper is a complete method/region shipping engine for Zen Cart,
 with a classic method-and-region configuration model. You define as
 many shipping **methods** as you need; each method covers a set of products,
@@ -17,9 +20,9 @@ and configured per region with your own carrier credentials. A minimal
 `freight` flag follows the Rate Source switch: direct invokes the bundled Freightquote (Navisphere) LTL calculator, shipstation invokes the freight provider connected in ShipStation (below). This
 package quotes shipping only: it does not purchase labels, provide tracking,
 or book freight. There is no aggregator account, vendor-origin routing,
-pickup-address list, free-shipping rule, insurance checkbox, or demo mode —
+pickup-address list, free-shipping rule, zenX insurance module, or demo mode —
 methods, regions and rate tables express the shipping offer (free shipping
-is a zero rate; markup/handling/insurance-style charges are region surcharge
+is a zero rate; markup/handling/extra charges are region surcharge
 tables).
 
 ## Box Manager
@@ -408,9 +411,9 @@ blank line — a bold heading with the shipment, where it ships from and
 its price, then the service, processing and ETA indented under it, each
 on its own line — with the combined total shipping up top (e.g. "2
 shipments — Total shipping $6.01", then "Shipment 1 — from Our Store
-(Springfield, IL) — $6.01" with "USPS Ground Advantage" indented
-under it, then "Shipment 2 — from Vendor Warehouse (Shelbyville, IL) —
-$0.00" with "Pickup at Vendor Warehouse" under it), with package-size
+(New Port Richey, FL) — $6.01" with "USPS Ground Advantage" indented
+under it, then "Shipment 2 — from A&M Supply (Pinellas Park, FL) —
+$0.00" with "Pickup at A&M Supply" under it), with package-size
 clutter left out of the combined title. The
 price in the Rates column is that combined total. A pickup+pickup option
 totals $0.00 and says so ("Both shipments are pickup — no shipping
@@ -530,7 +533,7 @@ and address regions in one method freely — order still decides.
   percentages), `<weight>` (total package weight including packaging) or
   `<numpackages>` (package count; `250%` = 2.50 per package). Examples:
   `<shipping>*:1%+0.50</shipping>`, `<weight>*:8%</weight>`,
-  `<numpackages>*:250%</numpackages>`, an insurance-style block table on
+  `<numpackages>*:250%</numpackages>`, an extra-charge block table on
   price, or nested discount bands (`<price>0-150:<shipping>*:-15%</shipping>,150-*:<shipping>*:-25%</shipping></price>`).
   Entered tax-inclusive/exclusive per the region flag. The **surcharge
   title** must contain `{surcharge_amount}` and replaces the default
@@ -618,7 +621,7 @@ charges 2.50 up to 50, 1.50 up to 100, then free.
 `[blocksize:rate]` divides the aggregate into blocks, rounding a partial
 block **up**: `<weight>*:[0.5:1.50]</weight>` at weight 1.25 is 3 blocks =
 4.50. An exact multiple does not add a block. Blocks work on weight, price
-and item count, and inside surcharges (e.g. insurance per 100 of value).
+and item count, and inside surcharges (e.g. an extra charge per 100 of value).
 
 ### Combination rates
 
