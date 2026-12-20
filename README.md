@@ -61,8 +61,8 @@ Full documentation: **INSTRUCTIONS.md** (also INSTRUCTIONS.html).
   shipping scheduling with weeks-to-show instances, method usage limits on
   completed orders, server-time compensation, debug output (off/on/extended)
   explaining quoting decisions.
-- **Box Manager (incorporated)** — define your warehouse boxes in
-  **Modules > zenX Elite Shipper > Box Manager** (name, length/width/height,
+- **Box Manager** — define your warehouse boxes on its own tab in
+  **Modules > zenX Elite Box Manager** (name, length/width/height,
   max weight, active). Loose items pack into the smallest active box that
   the actual contents units pack into (any rotation, stacked items
   pack-tested — eight units never rate in a one-unit box) and whose

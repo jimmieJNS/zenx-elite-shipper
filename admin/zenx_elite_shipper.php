@@ -13,9 +13,11 @@
  * availability scheduling, shipping scheduling — saved with the
  * Save button at the bottom.
  *
- * Box Manager is incorporated below Method Management: loose
- * items pack into the smallest active box that fits, own-box
- * products ship alone. There are deliberately no vendor
+ * Box Manager has its own tab (Modules > zenX Elite Box
+ * Manager, screen=boxes on this same page, with Method
+ * Management / Box Manager tabs at the top): loose items pack
+ * into the smallest active box that fits, own-box products
+ * ship alone. There are deliberately no vendor
  * origins, pickup addresses, a zenX insurance module, processing days or
  * auto-tag tools here: carrier calculators
  * (UPS, USPS, FedEx, Freight) are configured per region, with a
@@ -874,7 +876,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $messageStack->add_session($msg, 'error');
         zen_redirect(zenx_elite_url($params));
     };
-    if (!zenx_elite_has_table('methods')) {
+    $isBoxAction = in_array($action,
+        ['box_save', 'box_delete', 'box_toggle'], true);
+    if (!$isBoxAction && !zenx_elite_has_table('methods')) {
         $fail('The zenX Elite Shipper tables are not installed yet. '
             . 'Install/enable the module under Modules > Shipping first.');
     }
@@ -1013,9 +1017,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         || $action === 'box_toggle') {
         if (!zenx_elite_has_table('boxes')) {
             $fail('Box Manager needs the boxes table (added by the '
-                . 'module installer).');
+                . 'module installer).', ['screen' => 'boxes']);
         }
-        $boxBack = [];
+        $boxBack = ['screen' => 'boxes'];
         $boxQ = trim(zenx_elite_post('box_q'));
         if ($boxQ !== '') {
             $boxBack['box_q'] = $boxQ;
@@ -1069,7 +1073,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $messageStack->add_session('Box saved: ' . $title . '.',
                 'success');
         }
-        zen_redirect(zenx_elite_url($boxBack) . '#zenx-boxes');
+        zen_redirect(zenx_elite_url($boxBack));
     } elseif ($action === 'geo_import' || $action === 'geo_clear') {
         if (!zenx_elite_has_table('postcode_geo')) {
             $fail('Postcode geolocation data needs the postcode_geo '
@@ -1904,12 +1908,24 @@ function zenx_elite_radio($name, $value, $current, $label)
 .zenx-elite .method-filter .method-filter-note{flex-basis:100%}
 .zenx-elite .method-insert{clear:both;margin:12px 0;padding:0;
   border:0}
+.zenx-elite .zenx-elite-tabs{margin:10px 0 16px}
+.zenx-elite .zenx-elite-tabs .btn{margin-right:6px}
+.zenx-elite .zenx-elite-tabs .btn.active{font-weight:bold}
 </style>
 </head>
 <body>
 <?php require DIR_WS_INCLUDES . 'header.php'; ?>
 <div class="container-fluid zenx-elite">
 <h1>zenX Elite Shipper</h1>
+<p class="zenx-elite-tabs">
+<a class="btn btn-default<?php echo $zenxEliteScreen !== 'boxes'
+    ? ' active' : ''; ?>" href="<?php
+    echo zenx_elite_e(zenx_elite_url()); ?>">Method Management</a>
+<a class="btn btn-default<?php echo $zenxEliteScreen === 'boxes'
+    ? ' active' : ''; ?>" href="<?php
+    echo zenx_elite_e(zenx_elite_url(['screen' => 'boxes']));
+    ?>">Box Manager</a>
+</p>
 <?php if (!$zenxEliteInstalled) { ?>
 <div class="alert alert-warning">Shipping module not installed yet. Go to
 <strong>Modules &gt; Shipping</strong> and install
@@ -1921,7 +1937,139 @@ credentials are set on that module edit screen.</div>
 installed yet. Re-run the plugin installer / enable the module under
 <strong>Modules &gt; Shipping</strong>.</div>
 <?php }
-if ($zenxEliteScreen !== 'edit') {
+if ($zenxEliteScreen === 'boxes') {
+    /* ---------------- Box Manager (own tab) ---------------- */
+    $boxCount = 0;
+    $boxActive = 0;
+    $boxRows = [];
+    $boxQuery = trim(zenx_elite_get('box_q'));
+    if (zenx_elite_has_table('boxes')) {
+        $rows = zenx_elite_rows("SELECT COUNT(*) AS c, "
+            . "COALESCE(SUM(status = 1), 0) AS a FROM "
+            . zenx_elite_table('boxes'));
+        $boxCount = (int)($rows[0]['c'] ?? 0);
+        $boxActive = (int)($rows[0]['a'] ?? 0);
+        $where = '';
+        if ($boxQuery !== '') {
+            $like = "'%" . zenx_elite_esc($boxQuery) . "%'";
+            $where = " WHERE title LIKE " . $like
+                . " OR CAST(length AS CHAR) LIKE " . $like
+                . " OR CAST(width AS CHAR) LIKE " . $like
+                . " OR CAST(height AS CHAR) LIKE " . $like;
+        }
+        $boxRows = zenx_elite_rows(
+            "SELECT id, title, length, width, height, weight, status FROM "
+            . zenx_elite_table('boxes') . $where
+            . " ORDER BY volume ASC, length ASC LIMIT 100");
+    }
+    $boxNum = static function ($v) {
+        return rtrim(rtrim(number_format((float)$v, 2, '.', ''), '0'), '.');
+    };
+?>
+<div class="panel" id="zenx-boxes">
+<h2>Box Manager</h2>
+<p><a class="btn btn-default btn-sm" target="_blank" rel="noopener"
+href="../zc_plugins/ZenxEliteShipper/v1.1.0/INSTRUCTIONS.html">Instructions</a></p>
+<p><?php echo $boxCount; ?> box(es) on file, <?php echo $boxActive; ?>
+active. Loose items are packed into the smallest active box that the
+actual contents units pack into (any rotation, stacked items
+pack-tested) and whose max weight covers the contents; the chosen
+box dimensions are what carriers rate. Products flagged
+ships-in-own-box always ship alone in their own dimensions. Turn the
+whole packer off with <strong>Use Box Manager</strong> under
+Modules &gt; Shipping &gt; zenX Elite Shipper.</p>
+<details><summary>+ Add a box</summary>
+<form method="post" autocomplete="off"
+      action="<?php echo zenx_elite_e(zenx_elite_url(['screen' => 'boxes'])); ?>">
+<?php echo $zenxEliteToken; ?>
+<input type="hidden" name="zenx_action" value="box_save">
+<table class="fields"><tbody>
+<?php
+    zenx_elite_field('Box name', zenx_elite_input('box_title', '',
+        'placeholder="e.g. Warehouse Box 12x12x12"'));
+    zenx_elite_field('Length (in)', zenx_elite_input('box_length', ''));
+    zenx_elite_field('Width (in)', zenx_elite_input('box_width', ''));
+    zenx_elite_field('Height (in)', zenx_elite_input('box_height', ''));
+    zenx_elite_field('Max weight (lb)',
+        zenx_elite_input('box_weight', ''),
+        '0 = no weight limit for this box.');
+    zenx_elite_field('Active',
+        zenx_elite_check('box_status', true, 'Active'));
+?>
+</tbody></table>
+<p><button type="submit" class="btn btn-success">Save box</button></p>
+</form></details>
+<form method="get" action="<?php echo zenx_elite_e(zenx_elite_url(['screen' => 'boxes'])); ?>"
+      style="margin:8px 0">
+<input type="hidden" name="cmd" value="zenx_elite_shipper">
+<input type="hidden" name="screen" value="boxes">
+<label>Search boxes <input type="text" autocomplete="off"
+  class="form-control zenx-elite-editable" name="box_q"
+  value="<?php echo zenx_elite_e($boxQuery); ?>"
+  placeholder="e.g. 12x12" style="max-width:260px;display:inline-block"></label>
+<button type="submit" class="btn btn-primary btn-sm">Search</button>
+<?php if ($boxQuery !== '') { ?>
+<a class="btn btn-default btn-sm" href="<?php
+    echo zenx_elite_e(zenx_elite_url(['screen' => 'boxes'])); ?>">Clear</a>
+<?php } ?>
+<span>Showing <?php echo count($boxRows); ?> box(es), smallest first<?php
+    echo count($boxRows) >= 100 ? ' (first 100 - search to narrow)' : '';
+?>.</span>
+</form>
+<table class="table table-striped">
+<tr><th>Box</th><th>Dimensions (in)</th><th>Max lb</th><th>Active</th>
+<th>Controls</th></tr>
+<?php foreach ($boxRows as $box) { ?>
+<tr><td><?php echo zenx_elite_e($box['title']); ?></td>
+<td><?php echo zenx_elite_e($boxNum($box['length']) . 'x'
+    . $boxNum($box['width']) . 'x' . $boxNum($box['height'])); ?></td>
+<td><?php echo zenx_elite_e($boxNum($box['weight'])); ?></td>
+<td><?php echo (int)$box['status'] === 1 ? 'Yes' : 'No'; ?></td>
+<td>
+<form method="post" style="display:inline"
+      action="<?php echo zenx_elite_e(zenx_elite_url(['screen' => 'boxes'])); ?>">
+<?php echo $zenxEliteToken; ?>
+<input type="hidden" name="zenx_action" value="box_toggle">
+<input type="hidden" name="box_id" value="<?php echo (int)$box['id']; ?>">
+<input type="hidden" name="box_q"
+  value="<?php echo zenx_elite_e($boxQuery); ?>">
+<button type="submit" class="btn btn-default btn-sm"><?php
+    echo (int)$box['status'] === 1 ? 'Disable' : 'Enable'; ?></button>
+</form>
+<details style="display:inline-block"><summary>Edit</summary>
+<form method="post" autocomplete="off"
+      action="<?php echo zenx_elite_e(zenx_elite_url(['screen' => 'boxes'])); ?>">
+<?php echo $zenxEliteToken; ?>
+<input type="hidden" name="zenx_action" value="box_save">
+<input type="hidden" name="box_id" value="<?php echo (int)$box['id']; ?>">
+<input type="hidden" name="box_q"
+  value="<?php echo zenx_elite_e($boxQuery); ?>">
+<table class="fields"><tbody>
+<?php
+    zenx_elite_field('Box name',
+        zenx_elite_input('box_title', $box['title']));
+    zenx_elite_field('Length (in)',
+        zenx_elite_input('box_length', $boxNum($box['length'])));
+    zenx_elite_field('Width (in)',
+        zenx_elite_input('box_width', $boxNum($box['width'])));
+    zenx_elite_field('Height (in)',
+        zenx_elite_input('box_height', $boxNum($box['height'])));
+    zenx_elite_field('Max weight (lb)',
+        zenx_elite_input('box_weight', $boxNum($box['weight'])));
+    zenx_elite_field('Active', zenx_elite_check('box_status',
+        (int)$box['status'] === 1, 'Active'));
+?>
+</tbody></table>
+<p><button type="submit" class="btn btn-success btn-sm">Save</button>
+<button type="submit" class="btn btn-danger btn-sm"
+  name="zenx_action" value="box_delete"
+  onclick="return confirm('Delete this box?');">Delete box</button></p>
+</form></details>
+</td></tr>
+<?php } ?>
+</table>
+</div>
+<?php } elseif ($zenxEliteScreen !== 'edit') {
     /* ---------------- Method Management ---------------- */
     $methods = $zenxEliteHasTables ? zenx_elite_methods_ordered() : [];
     // Sorting / grouping view. Method order is functional (the
@@ -2347,135 +2495,6 @@ country/prefix are replaced.</p>
 </form>
 <?php } ?>
 </details>
-<?php
-    /* ---------------- Box Manager (incorporated) ---------------- */
-    $boxCount = 0;
-    $boxActive = 0;
-    $boxRows = [];
-    $boxQuery = trim(zenx_elite_get('box_q'));
-    if (zenx_elite_has_table('boxes')) {
-        $rows = zenx_elite_rows("SELECT COUNT(*) AS c, "
-            . "COALESCE(SUM(status = 1), 0) AS a FROM "
-            . zenx_elite_table('boxes'));
-        $boxCount = (int)($rows[0]['c'] ?? 0);
-        $boxActive = (int)($rows[0]['a'] ?? 0);
-        $where = '';
-        if ($boxQuery !== '') {
-            $like = "'%" . zenx_elite_esc($boxQuery) . "%'";
-            $where = " WHERE title LIKE " . $like
-                . " OR CAST(length AS CHAR) LIKE " . $like
-                . " OR CAST(width AS CHAR) LIKE " . $like
-                . " OR CAST(height AS CHAR) LIKE " . $like;
-        }
-        $boxRows = zenx_elite_rows(
-            "SELECT id, title, length, width, height, weight, status FROM "
-            . zenx_elite_table('boxes') . $where
-            . " ORDER BY volume ASC, length ASC LIMIT 100");
-    }
-    $boxNum = static function ($v) {
-        return rtrim(rtrim(number_format((float)$v, 2, '.', ''), '0'), '.');
-    };
-?>
-<div class="panel" id="zenx-boxes" style="margin-top:24px">
-<h2>Box Manager</h2>
-<p><?php echo $boxCount; ?> box(es) on file, <?php echo $boxActive; ?>
-active. Loose items are packed into the smallest active box that the
-actual contents units pack into (any rotation, stacked items
-pack-tested) and whose max weight covers the contents; the chosen
-box dimensions are what carriers rate. Products flagged
-ships-in-own-box always ship alone in their own dimensions. Turn the
-whole packer off with <strong>Use Box Manager</strong> under
-Modules &gt; Shipping &gt; zenX Elite Shipper.</p>
-<details><summary>+ Add a box</summary>
-<form method="post" autocomplete="off"
-      action="<?php echo zenx_elite_e(zenx_elite_url()); ?>">
-<?php echo $zenxEliteToken; ?>
-<input type="hidden" name="zenx_action" value="box_save">
-<table class="fields"><tbody>
-<?php
-    zenx_elite_field('Box name', zenx_elite_input('box_title', '',
-        'placeholder="e.g. Warehouse Box 12x12x12"'));
-    zenx_elite_field('Length (in)', zenx_elite_input('box_length', ''));
-    zenx_elite_field('Width (in)', zenx_elite_input('box_width', ''));
-    zenx_elite_field('Height (in)', zenx_elite_input('box_height', ''));
-    zenx_elite_field('Max weight (lb)',
-        zenx_elite_input('box_weight', ''),
-        '0 = no weight limit for this box.');
-    zenx_elite_field('Active',
-        zenx_elite_check('box_status', true, 'Active'));
-?>
-</tbody></table>
-<p><button type="submit" class="btn btn-success">Save box</button></p>
-</form></details>
-<form method="get" action="<?php echo zenx_elite_e(zenx_elite_url()); ?>"
-      style="margin:8px 0">
-<input type="hidden" name="cmd" value="zenx_elite_shipper">
-<label>Search boxes <input type="text" autocomplete="off"
-  class="form-control zenx-elite-editable" name="box_q"
-  value="<?php echo zenx_elite_e($boxQuery); ?>"
-  placeholder="e.g. 12x12" style="max-width:260px;display:inline-block"></label>
-<button type="submit" class="btn btn-primary btn-sm">Search</button>
-<?php if ($boxQuery !== '') { ?>
-<a class="btn btn-default btn-sm" href="<?php
-    echo zenx_elite_e(zenx_elite_url()); ?>#zenx-boxes">Clear</a>
-<?php } ?>
-<span>Showing <?php echo count($boxRows); ?> box(es), smallest first<?php
-    echo count($boxRows) >= 100 ? ' (first 100 - search to narrow)' : '';
-?>.</span>
-</form>
-<table class="table table-striped">
-<tr><th>Box</th><th>Dimensions (in)</th><th>Max lb</th><th>Active</th>
-<th>Controls</th></tr>
-<?php foreach ($boxRows as $box) { ?>
-<tr><td><?php echo zenx_elite_e($box['title']); ?></td>
-<td><?php echo zenx_elite_e($boxNum($box['length']) . 'x'
-    . $boxNum($box['width']) . 'x' . $boxNum($box['height'])); ?></td>
-<td><?php echo zenx_elite_e($boxNum($box['weight'])); ?></td>
-<td><?php echo (int)$box['status'] === 1 ? 'Yes' : 'No'; ?></td>
-<td>
-<form method="post" style="display:inline"
-      action="<?php echo zenx_elite_e(zenx_elite_url()); ?>">
-<?php echo $zenxEliteToken; ?>
-<input type="hidden" name="zenx_action" value="box_toggle">
-<input type="hidden" name="box_id" value="<?php echo (int)$box['id']; ?>">
-<input type="hidden" name="box_q"
-  value="<?php echo zenx_elite_e($boxQuery); ?>">
-<button type="submit" class="btn btn-default btn-sm"><?php
-    echo (int)$box['status'] === 1 ? 'Disable' : 'Enable'; ?></button>
-</form>
-<details style="display:inline-block"><summary>Edit</summary>
-<form method="post" autocomplete="off"
-      action="<?php echo zenx_elite_e(zenx_elite_url()); ?>">
-<?php echo $zenxEliteToken; ?>
-<input type="hidden" name="zenx_action" value="box_save">
-<input type="hidden" name="box_id" value="<?php echo (int)$box['id']; ?>">
-<input type="hidden" name="box_q"
-  value="<?php echo zenx_elite_e($boxQuery); ?>">
-<table class="fields"><tbody>
-<?php
-    zenx_elite_field('Box name',
-        zenx_elite_input('box_title', $box['title']));
-    zenx_elite_field('Length (in)',
-        zenx_elite_input('box_length', $boxNum($box['length'])));
-    zenx_elite_field('Width (in)',
-        zenx_elite_input('box_width', $boxNum($box['width'])));
-    zenx_elite_field('Height (in)',
-        zenx_elite_input('box_height', $boxNum($box['height'])));
-    zenx_elite_field('Max weight (lb)',
-        zenx_elite_input('box_weight', $boxNum($box['weight'])));
-    zenx_elite_field('Active', zenx_elite_check('box_status',
-        (int)$box['status'] === 1, 'Active'));
-?>
-</tbody></table>
-<p><button type="submit" class="btn btn-success btn-sm">Save</button>
-<button type="submit" class="btn btn-danger btn-sm"
-  name="zenx_action" value="box_delete"
-  onclick="return confirm('Delete this box?');">Delete box</button></p>
-</form></details>
-</td></tr>
-<?php } ?>
-</table>
-</div>
 <?php
 } else {
     /* ---------------- Method Configuration ---------------- */

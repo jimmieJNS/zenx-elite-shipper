@@ -2726,7 +2726,7 @@ class zenxeliteshipper extends base
             ? 0.0 : max(0.0, round((float)$eval['flat_rate'], 4));
     }
 
-    /* ---------------- Box Manager (incorporated) ---------------- */
+    /* ---------------- Box Manager ---------------- */
 
     private $_eliteBoxes = null;
 
@@ -8661,7 +8661,7 @@ class zenxeliteshipper extends base
             ['DIRECT_USPS_SIGNATURE', 'Direct USPS Signature', 'inherit',
                 'inherit/none, or delivery/signature/adult_signature to force extra services.', "zen_cfg_select_option(array('inherit', 'none', 'delivery', 'signature', 'adult_signature'), "],
             ['USE_BOX_MANAGER', 'Use Box Manager', 'True',
-                'True = loose items are packed into the smallest active box defined in Modules > zenX Elite Shipper > Box Manager that the actual contents units pack into (any rotation, stacked items pack-tested, not just the largest unit) and whose max weight covers them; the chosen box dimensions are what carriers rate. Products flagged ships-in-own-box always ship alone in their own dimensions. False / no box fits = a stacked bounding box for multi-unit contents, never one unit\'s dimensions for several units.',
+                'True = loose items are packed into the smallest active box defined in Modules > zenX Elite Box Manager that the actual contents units pack into (any rotation, stacked items pack-tested, not just the largest unit) and whose max weight covers them; the chosen box dimensions are what carriers rate. Products flagged ships-in-own-box always ship alone in their own dimensions. False / no box fits = a stacked bounding box for multi-unit contents, never one unit\'s dimensions for several units.',
                 "zen_cfg_select_option(array('True', 'False'), "],
             ['USPS_PRIORITY_PACKAGING', 'USPS Priority Mail Packaging', 'your_package',
                 'Choose how USPS Priority Mail is packaged. your_package (default) = Priority in your own package only, quoted by weight/dimensions and showing package size and pounds, no flat-rate sorting. flat_rate_fit = sort through every USPS Priority flat-rate envelope and box (smallest first, actual contents pack-tested, the smallest single container that holds everything always wins, and only when no single container fits do contents split across the fewest, then cheapest, containers (mixed containers allowed)); when the contents fit, the flat-rate Priority rate naming the chosen container (e.g. \"USPS Priority Mail - Medium Flat Rate Box (top-loading)\", no package size or weight) is shown and your package does not activate - your package activates only when nothing fits, dimensions are unknown, or the package is own-box/over 70 lb. cheapest = quote both ways internally and show only the cheaper Priority rate (your package wins ties). both = show both Priority rates (your package with size/pounds, and flat-rate container-named) and let the customer choose. With Ground Advantage, your_package/flat_rate_fit/cheapest show two USPS rows; both shows three. Other USPS services are not affected.',

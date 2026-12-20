@@ -13,7 +13,9 @@ use Zencart\PluginSupport\ScriptedInstaller as ScriptedInstallBase;
  * triggers, registration or files. The only contact is an
  * optional read-only conversion copy (below).
  *
- * Registers the Modules > zenX Elite Shipper page, creates the
+ * Registers the Modules > zenX Elite Shipper (Method
+ * Management) and Modules > zenX Elite Box Manager pages,
+ * creates the
  * mirror tables (methods, regions, carrier_configs,
  * method_selections, postcode_geo, method_usage, boxes and the
  * hashed address_classifications cache) using the
@@ -93,30 +95,42 @@ class ScriptedInstaller extends ScriptedInstallBase
         if (function_exists('zen_deregister_admin_pages')
             && function_exists('zen_register_admin_page')) {
             zen_deregister_admin_pages(['toolsZenxEliteShipper',
-                'modulesZenxEliteShipper']);
+                'modulesZenxEliteShipper',
+                'modulesZenxEliteShipperBoxes']);
             zen_register_admin_page('modulesZenxEliteShipper',
                 'BOX_MODULES_ZENX_ELITE_SHIPPER',
                 'FILENAME_ZENX_ELITE_SHIPPER', '', 'modules', 'Y', 26);
+            zen_register_admin_page('modulesZenxEliteShipperBoxes',
+                'BOX_MODULES_ZENX_ELITE_SHIPPER_BOXES',
+                'FILENAME_ZENX_ELITE_SHIPPER', 'screen=boxes',
+                'modules', 'Y', 27);
         } else {
             $pagesTable = defined('TABLE_ADMIN_PAGES')
                 ? TABLE_ADMIN_PAGES : $this->dbPrefix() . 'admin_pages';
             if ($this->tableExists($pagesTable)) {
                 $db->Execute("DELETE FROM " . $pagesTable
                     . " WHERE page_key IN ('toolsZenxEliteShipper',"
-                    . " 'modulesZenxEliteShipper')");
+                    . " 'modulesZenxEliteShipper',"
+                    . " 'modulesZenxEliteShipperBoxes')");
                 $db->Execute("INSERT INTO " . $pagesTable
                     . " (page_key, language_key, main_page, page_params,"
                     . " menu_key, display_on_menu, sort_order) VALUES"
                     . " ('modulesZenxEliteShipper',"
                     . " 'BOX_MODULES_ZENX_ELITE_SHIPPER',"
-                    . " 'FILENAME_ZENX_ELITE_SHIPPER', '', 'modules', 'Y', 26)");
+                    . " 'FILENAME_ZENX_ELITE_SHIPPER', '', 'modules', 'Y', 26),"
+                    . " ('modulesZenxEliteShipperBoxes',"
+                    . " 'BOX_MODULES_ZENX_ELITE_SHIPPER_BOXES',"
+                    . " 'FILENAME_ZENX_ELITE_SHIPPER', 'screen=boxes',"
+                    . " 'modules', 'Y', 27)");
             }
         }
         $profilesTable = defined('TABLE_ADMIN_PAGES_TO_PROFILES')
             ? TABLE_ADMIN_PAGES_TO_PROFILES
             : $this->dbPrefix() . 'admin_pages_to_profiles';
         $db->Execute("INSERT IGNORE INTO " . $profilesTable .
-            " (profile_id, page_key) VALUES (1, 'modulesZenxEliteShipper')");
+            " (profile_id, page_key) VALUES"
+            . " (1, 'modulesZenxEliteShipper'),"
+            . " (1, 'modulesZenxEliteShipperBoxes')");
     }
 
     private function moduleInstance(): zenxeliteshipper
@@ -211,7 +225,7 @@ class ScriptedInstaller extends ScriptedInstallBase
                 'True = carrier/freight rate titles show an estimated arrive-by date when the carrier returns a transit estimate, replacing the Ready by date so only one date shows. No transit estimate = no arrival date, never guessed.',
                 $trueFalse],
             'USE_BOX_MANAGER' => ['Use Box Manager', 'True',
-                'True = loose items are packed into the smallest active box defined in Modules > zenX Elite Shipper > Box Manager that the actual contents units pack into (stacked items pack-tested); own-box products ship alone. False / no box fits = stacked bounding box for multi-unit contents.',
+                'True = loose items are packed into the smallest active box defined in Modules > zenX Elite Box Manager that the actual contents units pack into (stacked items pack-tested); own-box products ship alone. False / no box fits = stacked bounding box for multi-unit contents.',
                 $trueFalse],
             'USPS_PRIORITY_PACKAGING' => ['USPS Priority Mail Packaging', 'your_package',
                 'Choose how USPS Priority Mail is packaged. your_package (default) = Priority in your own package only, quoted by weight/dimensions and showing package size and pounds, no flat-rate sorting. flat_rate_fit = sort through every USPS Priority flat-rate envelope and box (smallest first, actual contents pack-tested, the smallest single container that holds everything always wins, and only when no single container fits do contents split across the fewest, then cheapest, containers (mixed containers allowed)); when the contents fit, the flat-rate Priority rate naming the chosen container (e.g. \"USPS Priority Mail - Medium Flat Rate Box (top-loading)\", no package size or weight) is shown and your package does not activate - your package activates only when nothing fits, dimensions are unknown, or the package is own-box/over 70 lb. cheapest = quote both ways internally and show only the cheaper Priority rate (your package wins ties). both = show both Priority rates (your package with size/pounds, and flat-rate container-named) and let the customer choose. With Ground Advantage, your_package/flat_rate_fit/cheapest show two USPS rows; both shows three. Other USPS services are not affected.',
@@ -1099,12 +1113,14 @@ class ScriptedInstaller extends ScriptedInstallBase
         // columns/data are retained on purpose (see purge SQL);
         // zenX Shipping tables are untouched.
         zen_deregister_admin_pages(['modulesZenxEliteShipper',
+            'modulesZenxEliteShipperBoxes',
             'toolsZenxEliteShipper']);
         $profilesTable = defined('TABLE_ADMIN_PAGES_TO_PROFILES')
             ? TABLE_ADMIN_PAGES_TO_PROFILES
             : $this->dbPrefix() . 'admin_pages_to_profiles';
         $db->Execute("DELETE FROM " . $profilesTable .
             " WHERE page_key IN ('modulesZenxEliteShipper',"
+            . " 'modulesZenxEliteShipperBoxes',"
             . " 'toolsZenxEliteShipper')");
         $configTable = defined('TABLE_CONFIGURATION')
             ? TABLE_CONFIGURATION
