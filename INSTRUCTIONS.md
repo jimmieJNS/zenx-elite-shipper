@@ -1,7 +1,7 @@
 # zenX Elite Shipper — instructions
 
 **Version:** v1.1.0. **Requires:** Zen Cart 2.2.0–2.2.2 and PHP 8.0 or newer.
-**Support thread:** https://www.zen-cart.com/threads/207562
+**Support thread:** https://www.zen-cart.com/threads/207576
 
 zenX Elite Shipper is a complete method/region shipping engine for Zen Cart,
 with a classic method-and-region configuration model. You define as

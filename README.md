@@ -1,7 +1,7 @@
 # zenX Elite Shipper
 
 **Version:** v1.1.0. **Requires:** Zen Cart 2.2.0–2.2.2 and PHP 8.0 or newer.
-**Support thread:** https://www.zen-cart.com/threads/207562
+**Support thread:** https://www.zen-cart.com/threads/207576
 **Source:** https://github.com/jimmieJNS/zenx-elite-shipper
 
 Complete method/region shipping configuration for Zen Cart, with a classic
