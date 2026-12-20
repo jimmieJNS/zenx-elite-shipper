@@ -1090,7 +1090,7 @@ class zenxeliteshipper extends base
                 continue;
             }
             if (preg_match('/^([A-Za-z]{2}):(.+)$/', $entry, $m)) {
-                // "US:34652" = country gate + postcode;
+                // "US:62701" = country gate + postcode;
                 // "GB:!BT" negates that postcode prefix in GB.
                 $gate = strtoupper($m[1]);
                 $value = trim($m[2]);
@@ -2616,8 +2616,8 @@ class zenxeliteshipper extends base
                 ? 'Shipping' : $fallback;
         }
         // Converted pickup titles can repeat the city in both
-        // lines, e.g. "Pickup at Our Store - New Port Richey<br>
-        // 7105 US-19, New Port Richey, FL 34652". Keep the full
+        // lines, e.g. "Pickup at Our Store - Springfield<br>
+        // 123 Main Street, Springfield, IL 62701". Keep the full
         // address line and drop the repeated trailing city.
         if (preg_match('/^(.*?)(\s*[-–—]\s*)([^<]{2,80})'
                 . '(<br\s*\/?>.*)$/is', $rendered, $pickupParts)
@@ -2762,8 +2762,8 @@ class zenxeliteshipper extends base
      * and whose max weight covers the contents. When the
      * individual contents units are known, the units themselves
      * are pack-tested into the box (stacked/rotated), not just
-     * the largest unit's dimensions — eight 6x3x3 trowels must
-     * not rate in the 8x4x4 box one trowel fits. Null when Box
+     * the largest unit's dimensions — eight 6x3x3 items must
+     * not rate in the 8x4x4 box one item fits. Null when Box
      * Manager is off, no boxes are defined, or nothing fits —
      * the caller then uses a stacked bounding box.
      */
@@ -3327,8 +3327,8 @@ class zenxeliteshipper extends base
 
     /**
      * Customer-facing origin label for one leg of a mixed cart,
-     * e.g. "Our Store (New Port Richey, FL)" or
-     * "A&M Supply (Pinellas Park, FL)". Derived from the method
+     * e.g. "Our Store (Springfield, IL)" or
+     * "Vendor Warehouse (Shelbyville, IL)". Derived from the method
      * admin title and its Source city/state; a pickup region's
      * centre (branch) city wins over the method source, because
      * that is where the customer actually collects. Stock /
@@ -3443,12 +3443,12 @@ class zenxeliteshipper extends base
      * column is plainly the sum of the shipment prices:
      *   2 shipments — Total shipping $6.01
      *
-     *   Shipment 1 — from Our Store (New Port Richey, FL) — $6.01
+     *   Shipment 1 — from Our Store (Springfield, IL) — $6.01
      *     USPS Ground Advantage …
      *     Processing: 2 days | ETA: arrive by …
      *
-     *   Shipment 2 — from A&M Supply (Pinellas Park, FL) — $0.00
-     *     Pickup at A&M Supply
+     *   Shipment 2 — from Vendor Warehouse (Shelbyville, IL) — $0.00
+     *     Pickup at Vendor Warehouse
      */
     public static function mixedComboTitle(array $legs): string
     {
@@ -5852,7 +5852,7 @@ class zenxeliteshipper extends base
             // side-loading Medium's outside dimensions
             // (14.125x12x3.5) with medium_flat_rate_box makes
             // it return no flat-rate price at all (four
-            // 6x3x3 trowels lost Priority that way), while the
+            // 6x3x3 items lost Priority that way), while the
             // top-loading dimensions happened to be accepted.
             unset($pkg['dimensions']);
             $flatPackages[$i] = $pkg;

@@ -2232,7 +2232,7 @@ first).</div>
 <p>Geolocation regions measure the distance from the store to the
 customer's postcode, which needs postcode coordinates. Import CSV lines
 of <code>country,prefix,latitude,longitude</code> (for example
-<code>US,34652,28.244,-82.719</code>); existing rows for the same
+<code>US,62701,39.781,-89.650</code>); existing rows for the same
 country/prefix are replaced.</p>
 <form method="post" action="<?php echo zenx_elite_e(zenx_elite_url()); ?>">
 <?php echo $zenxEliteToken; ?>
@@ -2679,8 +2679,8 @@ the same values appear in the product edit dropdown.</small></p>
                 zenx_elite_input($prefix . '[region_title]',
                     $region['region_title'] ?? ''),
                 'Pickup location: shown automatically after the '
-                . 'method title (e.g. Pickup at A&M Supply - A&M '
-                . 'Orlando), or place it yourself with the '
+                . 'method title (e.g. Pickup at Vendor Warehouse - '
+                . 'Shelbyville), or place it yourself with the '
                 . '{region_title} tag in the Method Title.');
             zenx_elite_field('Definition Method',
                 zenx_elite_radio($prefix . '[definition_type]', 'address',

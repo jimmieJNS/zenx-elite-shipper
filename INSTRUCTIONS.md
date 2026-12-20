@@ -411,9 +411,9 @@ blank line — a bold heading with the shipment, where it ships from and
 its price, then the service, processing and ETA indented under it, each
 on its own line — with the combined total shipping up top (e.g. "2
 shipments — Total shipping $6.01", then "Shipment 1 — from Our Store
-(New Port Richey, FL) — $6.01" with "USPS Ground Advantage" indented
-under it, then "Shipment 2 — from A&M Supply (Pinellas Park, FL) —
-$0.00" with "Pickup at A&M Supply" under it), with package-size
+(Springfield, IL) — $6.01" with "USPS Ground Advantage" indented
+under it, then "Shipment 2 — from Vendor Warehouse (Shelbyville, IL) —
+$0.00" with "Pickup at Vendor Warehouse" under it), with package-size
 clutter left out of the combined title. The
 price in the Rates column is that combined total. A pickup+pickup option
 totals $0.00 and says so ("Both shipments are pickup — no shipping

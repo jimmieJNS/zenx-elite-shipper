@@ -130,7 +130,7 @@ class zcObserverZenxEliteShipperLabel extends base
             . 'if(el.querySelectorAll("input,select,button").length>0)return;'
             // Preserve HTML method titles (pickup address on its
             // own <br> line): stripping via textContent glued
-            // "...New Port Richey" and "7105 US-19..." together.
+            // "...Springfield" and "123 Main Street..." together.
             // innerHTML serialises the template's &nbsp; between
             // "Shipping" and "(" as the literal entity, which \s
             // does not match, so allow it explicitly or the
