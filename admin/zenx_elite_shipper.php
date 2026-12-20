@@ -1964,6 +1964,8 @@ function zenx_elite_radio($name, $value, $current, $label)
     ? ' active' : ''; ?>" href="<?php
     echo zenx_elite_e(zenx_elite_url(['screen' => 'boxes']));
     ?>">Box Manager</a>
+<a class="btn btn-default" target="_blank" rel="noopener"
+href="../zc_plugins/ZenxEliteShipper/v1.1.0/INSTRUCTIONS.html">Instructions</a>
 </p>
 <?php if (!$zenxEliteInstalled) { ?>
 <div class="alert alert-warning">Shipping module not installed yet. Go to
@@ -2007,8 +2009,6 @@ if ($zenxEliteScreen === 'boxes') {
 ?>
 <div class="panel" id="zenx-boxes">
 <h2>Box Manager</h2>
-<p><a class="btn btn-default btn-sm" target="_blank" rel="noopener"
-href="../zc_plugins/ZenxEliteShipper/v1.1.0/INSTRUCTIONS.html">Instructions</a></p>
 <p><?php echo $boxCount; ?> box(es) on file, <?php echo $boxActive; ?>
 active. Loose items are packed into the smallest active box that the
 actual contents units pack into (any rotation, stacked items
@@ -2332,8 +2332,6 @@ here in Box Manager only.</p>
     }
 ?>
 <h2>Method Management</h2>
-<p><a class="btn btn-default btn-sm" target="_blank" rel="noopener"
-href="../zc_plugins/ZenxEliteShipper/v1.1.0/INSTRUCTIONS.html">Instructions</a></p>
 <p>Shipping methods in order. Each method covers the products selected
 for it (a fallover method covers everything not covered by another
 method) and quotes through its regions, first matching region first.
