@@ -1,6 +1,6 @@
 # zenX Elite Shipper — instructions
 
-**Version:** v1.1.0. **Requires:** Zen Cart 2.2.0–2.2.2 and PHP 8.0 or newer.
+**Version:** v1.1.4. **Requires:** Zen Cart 2.2.0–2.2.2 and PHP 8.0 or newer.
 **Support thread:** https://www.zen-cart.com/threads/207576
 
 
@@ -28,7 +28,9 @@ tables).
 ## Box Manager
 
 - **Box Manager** — define your warehouse boxes on its own tab in
-  **Modules > zenX Elite Box Manager** (name, length/width/height,
+  **Modules > zenX Elite Shipper > Box Manager tab**, with
+  **Boxes / Add a Box / Padding / Flex Allowance** sub-tabs at the
+  top, each section on its own page (name, length/width/height,
   max weight, active). Loose items pack into the smallest active box that
   the actual contents units pack into (any rotation, stacked items
   pack-tested — eight units never rate in a one-unit box) and whose
@@ -38,6 +40,23 @@ tables).
   with **Use Box Manager** in the module settings; off / no box
   fits = a stacked bounding box for multi-unit contents. Existing zenX Shipping boxes are copied
   into Elite's own `zenx_elite_shipping_boxes` table once, when it is empty.
+
+- **Box to Ship on the admin order screen** — with Box Manager
+  on, the admin order page shows a **Box to Ship** row directly
+  under **Vendors — Order From** (above Payment Method on
+  stores without that row), naming the warehouse box(es) the
+  chosen rate was rated on, with dimensions and weight, for
+  every carrier. The packages are recorded at checkout in
+  `zenx_elite_shipping_order_packages`; older orders are
+  recalculated from the order's products and your active
+  boxes. Contents with no dimensions entered cannot be
+  box-picked: the row names the product and its weight
+  instead of guessing a box, and the rate title shows the
+  package weight (e.g. `Package: 50 lb`) until
+  length/width/height are entered on the product. The row is
+  injected by the module itself — no core edits — so it
+  appears only while Elite Shipper is installed and enabled
+  with **Use Box Manager** on.
 
 - **USPS Priority Mail packaging choice** — **USPS Priority Mail
   Packaging** in the module settings chooses how Priority is
@@ -79,7 +98,7 @@ tables).
   (such as 5 lb) is needed as a size proxy. Products with no
   dimensions entered cannot be fit-tested and get
   your-own-package Priority only. Own-box and over-70-lb
-  packages never fit flat-rate. Flex allowances are edited in **Modules > zenX Elite Box Manager > Padding / Flex Allowance** (not in the module settings), where you enter your own measurements: **Envelope flex allowance (in)** (default 0.5) and **Box flex allowance (in)** (default 0.25) add extra thickness only when fit-testing flat-rate envelopes/boxes, because envelopes bulge and box lids flex; footprints and rated container sizes stay true. Set either to 0 for strict inside dimensions. The container must still close within its normal folds. Flat-rate Priority shows the
+  packages never fit flat-rate. Flex allowances are edited in **Modules > zenX Elite Shipper > Box Manager tab > Padding / Flex Allowance** (not in the module settings), where you enter your own measurements: **Envelope flex allowance (in)** (default 0.5) and **Box flex allowance (in)** (default 0.25) add extra thickness only when fit-testing flat-rate envelopes/boxes, because envelopes bulge and box lids flex; footprints and rated container sizes stay true. Set either to 0 for strict inside dimensions. The container must still close within its normal folds. Flat-rate Priority shows the
   container name only (no size/weight); your-own-package
   Priority always shows its box size and
   pounds, like the other carriers.
@@ -163,7 +182,7 @@ tables).
 
 1. Back up your store files and database.
 2. Copy the `ZenxEliteShipper` folder into `zc_plugins/` so the package is at
-   `zc_plugins/ZenxEliteShipper/v1.1.0/`.
+   `zc_plugins/ZenxEliteShipper/v1.1.4/`.
 3. In admin, go to **Modules > Plugin Manager**, find **zenX Elite Shipper**
    and install it. The installer creates the `zenx_elite_shipping_*` tables (with
    your `DB_PREFIX`), registers **Modules > zenX Elite Shipper**, and adds
@@ -321,7 +340,7 @@ is told a postcode is required rather than shown a silent failure.
 Manage methods in **Modules > zenX Elite Shipper**. The method list is ordered;
 each method shows its number and admin title, with visible **Edit**,
 **Move Up**, **Move Down**, **Clone**, **Disable/Enable** and **Delete**
-controls beside it, plus a summary of its main settings. **Insert** adds a
+controls beside it, an Enabled/Disabled badge, and a collapsible **Show Method Summary & Other Controls** expander with its main settings. The list toolbar (method order / grouped / Name A-Z view, custom-field value filter, per-page and search) stays pinned while you scroll, and pagination with Show All sits above and below the list. **Insert** adds a
 new method; **Clone** copies a fully configured method (selection, regions,
 rates and scheduling are duplicated, then edited independently — the fastest
 way to make a same-service/different-products variant); **Delete** removes

@@ -1607,6 +1607,7 @@ class zenxeliteshipper extends base
                 'title' => (string)$combo['title'],
                 'cost' => (float)$combo['cost'],
                 '_zenx_usage' => $combo['usage'] ?? [],
+                '_zenx_packages' => $combo['packages'] ?? [],
                 '_zenx_tax_rate' => $combo['tax_rate'] ?? null,
                 '_zenx_freight' => !empty($combo['freight']),
             ];
@@ -1634,10 +1635,16 @@ class zenxeliteshipper extends base
                         [(string)$quotedMethod['id']]
                         = $quotedMethod['_zenx_usage'];
                 }
+                if (!empty($quotedMethod['_zenx_packages'])) {
+                    $_SESSION['zenx_elite_packages_map']
+                        [(string)$quotedMethod['id']]
+                        = $quotedMethod['_zenx_packages'];
+                }
             }
         }
         foreach ($this->quotes['methods'] as &$m) {
-            unset($m['_zenx_usage'], $m['_zenx_tax_rate']);
+            unset($m['_zenx_usage'], $m['_zenx_tax_rate'],
+                $m['_zenx_packages']);
         }
         unset($m);
         $this->appendDebug($debug);
@@ -2913,7 +2920,26 @@ class zenxeliteshipper extends base
             $grouped[$size]['count']++;
         }
         if ($grouped === []) {
-            return '';
+            // No dimensions entered on the contents, so Box
+            // Manager cannot pick a box. Still show the rated
+            // weight in the title instead of nothing, so the
+            // order screen shows what shipped (e.g. UPS Ground
+            // | Package: 50 lb) and the missing dimensions are
+            // obvious. Box size appears once the product has
+            // length/width/height entered.
+            $weights = [];
+            foreach ($packages as $package) {
+                $weight = (float)($package['weight'] ?? 0);
+                if ($weight > 0) {
+                    $weights[] = self::trimNumber($weight)
+                        . ' ' . $unit;
+                }
+            }
+            if ($weights === []) {
+                return '';
+            }
+            return (count($weights) > 1 ? 'Packages: ' : 'Package: ')
+                . implode('; ', $weights);
         }
         $totalPackages = 0;
         foreach ($grouped as $size => $info) {
@@ -3927,11 +3953,23 @@ class zenxeliteshipper extends base
             $title = self::mixedComboTitle($legs);
             $usage = [];
             $freight = false;
+            $comboPackages = [];
             foreach ($legs as $leg) {
                 $usage[] = ['method_ref' => $leg['method_ref'],
                     'period_key' => $leg['period_key'],
                     'shipping_datetime' => $leg['shipping_datetime']];
                 $freight = $freight || !empty($leg['freight']);
+                foreach ((array)($leg['packages'] ?? []) as $pkg) {
+                    $comboPackages[] = [
+                        'box_name' => trim((string)(
+                            $pkg['box_title'] ?? '')),
+                        'length' => (float)($pkg['length'] ?? 0),
+                        'width' => (float)($pkg['width'] ?? 0),
+                        'height' => (float)($pkg['height'] ?? 0),
+                        'weight' => (float)($pkg['weight'] ?? 0),
+                        'own_box' => !empty($pkg['own_box']) ? 1 : 0,
+                    ];
+                }
             }
             $idSource = implode('|', array_map(static fn($leg) =>
                 $leg['method_ref'] . ':' . implode(',', $leg['lines'])
@@ -3946,6 +3984,7 @@ class zenxeliteshipper extends base
                 'tax_rate' => count($taxRates) === 1
                     ? (float)$taxRates[0] : null,
                 'usage' => $usage,
+                'packages' => $comboPackages,
                 'freight' => $freight,
                 'legs' => $legs,
             ];
@@ -4454,6 +4493,10 @@ class zenxeliteshipper extends base
                 'eta_days' => $processingDays
                     + max(0, (int)($transitDaysMax
                         ?? $transitDays ?? 0)),
+                // Box Manager packages this leg was rated on,
+                // recorded on the order at checkout so admin
+                // can show the box to ship.
+                'packages' => $packages,
             ]);
         };
         // Always/Never Free Shipping product flags: a subset of
@@ -8673,15 +8716,15 @@ class zenxeliteshipper extends base
             ['DIRECT_USPS_SIGNATURE', 'Direct USPS Signature', 'inherit',
                 'inherit/none, or delivery/signature/adult_signature to force extra services.', "zen_cfg_select_option(array('inherit', 'none', 'delivery', 'signature', 'adult_signature'), "],
             ['USE_BOX_MANAGER', 'Use Box Manager', 'True',
-                'True = loose items are packed into the smallest active box defined in Modules > zenX Elite Box Manager that the actual contents units pack into (any rotation, stacked items pack-tested, not just the largest unit) and whose max weight covers them; the chosen box dimensions are what carriers rate. Products flagged ships-in-own-box always ship alone in their own dimensions. False / no box fits = a stacked bounding box for multi-unit contents, never one unit\'s dimensions for several units.',
+                'True = loose items are packed into the smallest active box defined in Modules > zenX Elite Shipper > Box Manager tab that the actual contents units pack into (any rotation, stacked items pack-tested, not just the largest unit) and whose max weight covers them; the chosen box dimensions are what carriers rate. Products flagged ships-in-own-box always ship alone in their own dimensions. False / no box fits = a stacked bounding box for multi-unit contents, never one unit\'s dimensions for several units.',
                 "zen_cfg_select_option(array('True', 'False'), "],
             ['USPS_PRIORITY_PACKAGING', 'USPS Priority Mail Packaging', 'your_package',
                 'Choose how USPS Priority Mail is packaged. your_package (default) = Priority in your own package only, quoted by weight/dimensions and showing package size and pounds, no flat-rate sorting. flat_rate_fit = sort through every USPS Priority flat-rate envelope and box (smallest first, actual contents pack-tested, the smallest single container that holds everything always wins, and only when no single container fits do contents split across the fewest, then cheapest, containers (mixed containers allowed)); when the contents fit, the flat-rate Priority rate naming the chosen container (e.g. \"USPS Priority Mail - Medium Flat Rate Box (top-loading)\", no package size or weight) is shown and your package does not activate - your package activates only when nothing fits, dimensions are unknown, or the package is own-box/over 70 lb. cheapest = quote both ways internally and show only the cheaper Priority rate (your package wins ties). both = show both Priority rates (your package with size/pounds, and flat-rate container-named) and let the customer choose. With Ground Advantage, your_package/flat_rate_fit/cheapest show two USPS rows; both shows three. Other USPS services are not affected.',
                 "zen_cfg_select_option(array('your_package', 'flat_rate_fit', 'cheapest', 'both'), "],
             ['USPS_PRIORITY_ENVELOPE_FLEX_INCHES', 'USPS Priority Envelope Flex Allowance (in)', '0.5',
-                'Edited in Modules > zenX Elite Box Manager (Padding / Flex Allowance), not on this module settings page. Extra thickness (inches) flat-rate envelopes are allowed to bulge when Priority contents are fit-tested: added to the envelope thickness only, footprint unchanged, and the container is still rated at its true size. 0.5 lets a 3 in thick item use the Padded Flat Rate Envelope (2.5 in practical thickness + 0.5 flex). Set 0 for strict inside dimensions. The envelope must still close within its normal folds - this is your packing judgement, not a USPS guarantee.', ''],
+                'Edited in Modules > zenX Elite Shipper > Box Manager tab (Padding / Flex Allowance), not on this module settings page. Extra thickness (inches) flat-rate envelopes are allowed to bulge when Priority contents are fit-tested: added to the envelope thickness only, footprint unchanged, and the container is still rated at its true size. 0.5 lets a 3 in thick item use the Padded Flat Rate Envelope (2.5 in practical thickness + 0.5 flex). Set 0 for strict inside dimensions. The envelope must still close within its normal folds - this is your packing judgement, not a USPS guarantee.', ''],
             ['USPS_PRIORITY_BOX_FLEX_INCHES', 'USPS Priority Box Flex Allowance (in)', '0.25',
-                'Edited in Modules > zenX Elite Box Manager (Padding / Flex Allowance), not on this module settings page. Extra thickness (inches) flat-rate boxes are allowed to flex when Priority contents are fit-tested: added to the box thickness only (lid bulge), footprint unchanged, and the container is still rated at its true size. Set 0 for strict inside dimensions. The box must still close within its normal folds - this is your packing judgement, not a USPS guarantee.', ''],
+                'Edited in Modules > zenX Elite Shipper > Box Manager tab (Padding / Flex Allowance), not on this module settings page. Extra thickness (inches) flat-rate boxes are allowed to flex when Priority contents are fit-tested: added to the box thickness only (lid bulge), footprint unchanged, and the container is still rated at its true size. Set 0 for strict inside dimensions. The box must still close within its normal folds - this is your packing judgement, not a USPS guarantee.', ''],
             ['HONOUR_FREE_SHIPPING_FLAGS', 'Honour Always/Never Free Shipping Product Flags', 'True',
                 'True = the Always Free Shipping / Never Free Shipping checkboxes on the product edit page are honoured: an always-free product ships at $0 on a free-shipping method whatever the cart total or its method assignment, and a never-free product is never covered by a $0 free-shipping rate (it quotes its carrier method instead; pickup/local $0 methods still apply). Eligible items in a mixed cart can still qualify for free shipping on their own. False = flags ignored, method/region tables alone decide.',
                 "zen_cfg_select_option(array('True', 'False'), "],
@@ -8801,7 +8844,7 @@ class zenxeliteshipper extends base
     {
         // Padding/flex allowances keep their configuration keys and
         // stored values, but are deliberately not module-settings
-        // fields: Modules > zenX Elite Box Manager is their only
+        // fields: Modules > zenX Elite Shipper > Box Manager tab is their only
         // editor. install() still creates the keys when missing.
         $boxManagerOnly = [
             'USPS_PRIORITY_ENVELOPE_FLEX_INCHES' => true,

@@ -13,8 +13,8 @@
  * availability scheduling, shipping scheduling — saved with the
  * Save button at the bottom.
  *
- * Box Manager has its own tab (Modules > zenX Elite Box
- * Manager, screen=boxes on this same page, with Method
+ * Box Manager is a tab inside this page (screen=boxes,
+ * with Method
  * Management / Box Manager tabs at the top): loose items pack
  * into the smallest active box that fits, own-box products
  * ship alone. There are deliberately no vendor
@@ -1968,6 +1968,141 @@ function zenx_elite_radio($name, $value, $current, $label)
 .zenx-elite .zenx-elite-tabs{margin:10px 0 16px}
 .zenx-elite .zenx-elite-tabs .btn{margin-right:6px}
 .zenx-elite .zenx-elite-tabs .btn.active{font-weight:bold}
+
+/* v1.1.2 organized method list (layout only). Explicit colours on
+   every control so nothing is white-on-white in light or dark admin
+   skins (Bootstrap outline variants are absent on this admin). */
+.zenx-elite .btn-default{background:#e2e8f0;color:#0f172a;
+  border:1px solid #94a3b8}
+.zenx-elite .btn-default:hover,.zenx-elite .btn-default:focus{
+  background:#cbd5e1;color:#0f172a}
+.zenx-elite .btn-primary{background:#1d4ed8;color:#fff;
+  border:1px solid #1e40af}
+.zenx-elite .btn-primary:hover,.zenx-elite .btn-primary:focus{
+  background:#1e40af;color:#fff}
+.zenx-elite .btn-danger{background:#b91c1c;color:#fff;
+  border:1px solid #7f1d1d}
+.zenx-elite .btn-danger:hover,.zenx-elite .btn-danger:focus{
+  background:#991b1b;color:#fff}
+.zenx-elite .btn-success{background:#15803d;color:#fff;
+  border:1px solid #14532d}
+.zenx-elite .btn-success:hover,.zenx-elite .btn-success:focus{
+  background:#166534;color:#fff}
+.zenx-elite .zenx-elite-tabs .btn.active{background:#1d4ed8;color:#fff;
+  border-color:#1e40af}
+.zenx-elite select,.zenx-elite input[type="text"],
+.zenx-elite input[type="search"],.zenx-elite input[type="number"],
+.zenx-elite textarea{background:#fff;color:#111827;
+  border:1px solid #94a3b8;border-radius:4px;padding:4px 6px}
+.zenx-elite .method-head{display:flex;flex-wrap:wrap;gap:8px 14px;
+  align-items:center;margin:6px 0 4px}
+.zenx-elite .method-head h2{margin:0}
+.zenx-elite .method-counts{display:flex;flex-wrap:wrap;gap:6px}
+.zenx-elite .method-chip{background:#334155;color:#f8fafc;
+  border-radius:999px;padding:2px 10px;font-size:12px;font-weight:bold}
+.zenx-elite .method-chip-on{background:#14532d;color:#dcfce7}
+.zenx-elite .method-chip-off{background:#7f1d1d;color:#fee2e2}
+.zenx-elite .method-intro{max-width:980px;margin:4px 0 10px}
+.zenx-elite .method-filter{position:sticky;top:8px;z-index:60;
+  background:#1f2937;color:#f8fafc;border:1px solid #475569;
+  border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.zenx-elite .method-filter label{color:#f8fafc;font-weight:bold}
+.zenx-elite .method-filter .method-filter-note{color:#e5e7eb}
+.zenx-elite .method-help{flex-basis:100%}
+.zenx-elite .method-help>summary{cursor:pointer;color:#93c5fd;
+  font-weight:bold}
+.zenx-elite .method-help .method-filter-note{margin-top:6px}
+.zenx-elite .method-listbar{display:flex;flex-wrap:wrap;gap:8px 16px;
+  align-items:center;justify-content:space-between;margin:10px 0}
+.zenx-elite .method-listbar .method-insert{margin:0}
+.zenx-elite .method-pagination{margin:0;display:flex;flex-wrap:wrap;
+  gap:4px;align-items:center}
+.zenx-elite .method-pagination .btn{margin:0}
+.zenx-elite .method-group-head{background:#334155;color:#f8fafc;
+  border-radius:6px;padding:6px 12px;margin:16px 0 8px;font-size:16px}
+.zenx-elite .method-row{border:1px solid #94a3b8;border-radius:8px;
+  padding:10px 12px;margin:0 0 8px;
+  background:rgba(127,127,127,.07)}
+.zenx-elite .method-row-off{opacity:.78;border-style:dashed}
+.zenx-elite .method-row-main{display:flex;flex-wrap:wrap;gap:8px 14px;
+  align-items:flex-start}
+.zenx-elite .method-num{background:#1d4ed8;color:#fff;font-weight:bold;
+  border-radius:6px;padding:3px 9px;min-width:44px;text-align:center}
+.zenx-elite .method-row-off .method-num{background:#64748b}
+.zenx-elite .method-titlebox{flex:1 1 280px;min-width:220px}
+.zenx-elite .method-title{font-size:16px;font-weight:bold;
+  overflow-wrap:anywhere}
+.zenx-elite .method-meta{font-size:12px;opacity:.85;margin-top:2px;
+  overflow-wrap:anywhere}
+.zenx-elite .method-badge{display:inline-block;border-radius:999px;
+  padding:1px 9px;font-size:11px;font-weight:bold;vertical-align:middle;
+  margin-left:6px}
+.zenx-elite .method-badge-on{background:#14532d;color:#dcfce7}
+.zenx-elite .method-badge-off{background:#7f1d1d;color:#fee2e2}
+.zenx-elite .method-actions{display:flex;flex-wrap:wrap;gap:5px;
+  align-items:center}
+.zenx-elite .method-actions form{margin:0}
+.zenx-elite .method-summary{margin-top:8px}
+.zenx-elite .method-summary>summary{cursor:pointer;color:#2563eb;
+  font-weight:bold;font-size:13px}
+.zenx-elite .method-summary table.fields{margin-top:8px}
+.zenx-elite .method-summary table.fields>tbody>tr>td:first-child{
+  font-weight:bold;width:220px;max-width:40%}
+.zenx-elite .method-geo{margin-top:24px;border:1px solid #94a3b8;
+  border-radius:8px;padding:10px 14px}
+.zenx-elite .method-geo>summary{cursor:pointer;font-weight:bold}
+/* v1.1.4 Box Manager tabs (layout only): each section its own
+   tab page, sticky tab/search/save bars, explicit colours. */
+.zenx-elite .box-head{display:flex;flex-wrap:wrap;gap:8px 14px;
+  align-items:center;margin:6px 0 4px}
+.zenx-elite .box-head h2{margin:0}
+.zenx-elite .box-tabs{position:sticky;top:8px;z-index:60;
+  display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;padding:10px;
+  background:#1f2937;border:1px solid #475569;border-radius:8px;
+  box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.zenx-elite .box-tabs .btn.active{background:#1d4ed8;color:#fff;
+  border-color:#1e40af;font-weight:bold}
+.zenx-elite .box-section{border:1px solid #94a3b8;border-radius:8px;
+  padding:14px;margin:0 0 14px;background:rgba(127,127,127,.07)}
+.zenx-elite .box-section>h3{margin-top:0}
+.zenx-elite .box-section .box-help{max-width:980px}
+.zenx-elite .box-search{position:sticky;top:64px;z-index:55;
+  display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;
+  margin:12px 0;padding:12px;background:#1f2937;color:#f8fafc;
+  border:1px solid #475569;border-radius:8px;
+  box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.zenx-elite .box-search label{display:flex;flex-direction:column;
+  gap:4px;margin:0;color:#f8fafc;font-weight:bold}
+.zenx-elite .box-savebar{position:sticky;bottom:8px;z-index:55;
+  margin:14px 0 0;padding:10px 12px;background:#1f2937;
+  border:1px solid #475569;border-radius:8px;
+  box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.zenx-elite .box-savebar.box-dirty{border-color:#f59e0b;
+  box-shadow:0 0 0 2px rgba(245,158,11,.45)}
+.zenx-elite .box-table{width:100%}
+.zenx-elite .box-table th{background:#334155;color:#f8fafc;
+  padding:8px;text-align:left}
+.zenx-elite .box-table td{padding:8px;vertical-align:top;
+  border-bottom:1px solid #94a3b8}
+.zenx-elite .box-row-off{opacity:.75}
+.zenx-elite .box-badge{display:inline-block;border-radius:999px;
+  padding:1px 9px;font-size:11px;font-weight:bold}
+.zenx-elite .box-badge-on{background:#14532d;color:#dcfce7}
+.zenx-elite .box-badge-off{background:#7f1d1d;color:#fee2e2}
+.zenx-elite .box-pagination{display:flex;flex-wrap:wrap;gap:4px;
+  align-items:center;margin:10px 0}
+.zenx-elite .box-edit>summary{cursor:pointer;color:#2563eb;
+  font-weight:bold}
+.zenx-elite table.fields>tbody>tr>td:first-child{width:300px;
+  max-width:40%}
+@media (max-width:700px){
+  .zenx-elite .box-tabs,.zenx-elite .box-search{position:static}
+  .zenx-elite table.fields>tbody>tr>td:first-child{width:auto}
+  .zenx-elite .method-filter{position:static}
+  .zenx-elite .method-actions{flex-basis:100%}
+  .zenx-elite .method-summary table.fields>tbody>tr>td:first-child{
+    width:auto}
+}
 </style>
 </head>
 <body>
@@ -1983,7 +2118,7 @@ function zenx_elite_radio($name, $value, $current, $label)
     echo zenx_elite_e(zenx_elite_url(['screen' => 'boxes']));
     ?>">Box Manager</a>
 <a class="btn btn-default" target="_blank" rel="noopener"
-href="../zc_plugins/ZenxEliteShipper/v1.1.0/INSTRUCTIONS.html">Instructions</a>
+href="../zc_plugins/ZenxEliteShipper/v1.1.4/INSTRUCTIONS.html">Instructions</a>
 </p>
 <?php if (!$zenxEliteInstalled) { ?>
 <div class="alert alert-warning">Shipping module not installed yet. Go to
@@ -2081,15 +2216,28 @@ if ($zenxEliteScreen === 'boxes') {
     };
 ?>
 <div class="panel" id="zenx-boxes">
-<h2>Box Manager</h2>
-<p><?php echo $boxCount; ?> box(es) on file, <?php echo $boxActive; ?>
-active. Loose items are packed into the smallest active box that the
+<div class="box-head"><h2>Box Manager</h2>
+<span class="method-counts">
+<span class="method-chip"><?php echo $boxCount; ?> boxes</span>
+<span class="method-chip method-chip-on"><?php echo $boxActive; ?> active</span>
+<span class="method-chip method-chip-off"><?php
+    echo max(0, $boxCount - $boxActive); ?> inactive</span>
+</span></div>
+<p class="box-help">Loose items are packed into the smallest active box that the
 actual contents units pack into (any rotation, stacked items
 pack-tested) and whose max weight covers the contents; the chosen
 box dimensions are what carriers rate. Products flagged
 ships-in-own-box always ship alone in their own dimensions. Turn the
 whole packer off with <strong>Use Box Manager</strong> under
 Modules &gt; Shipping &gt; zenX Elite Shipper.</p>
+<nav class="box-tabs" aria-label="Box Manager sections">
+<button type="button" class="btn btn-default active"
+  data-box-tab="boxes-list">Boxes</button>
+<button type="button" class="btn btn-default"
+  data-box-tab="add-box">Add a Box</button>
+<button type="button" class="btn btn-default"
+  data-box-tab="padding-flex">Padding / Flex Allowance</button>
+</nav>
 <?php
     $boxEnvelopeFlex = zenx_elite_db_cfg(
         'USPS_PRIORITY_ENVELOPE_FLEX_INCHES');
@@ -2103,7 +2251,7 @@ Modules &gt; Shipping &gt; zenX Elite Shipper.</p>
         : rtrim(rtrim(number_format(max(0.0, min(2.0,
             (float)$boxBoxFlex)), 4, '.', ''), '0'), '.');
 ?>
-<div class="panel" id="zenx-box-flex">
+<section class="box-section" id="padding-flex" data-box-section="padding-flex">
 <h3>Padding / Flex Allowance</h3>
 <p>Enter your own measurements for how much extra thickness USPS
 Priority flat-rate envelopes and boxes may bulge or flex when contents
@@ -2136,10 +2284,14 @@ here in Box Manager only.</p>
         . 'Default 0.25 in.');
 ?>
 </tbody></table>
-<p><button type="submit" class="btn btn-success">Save padding / flex</button></p>
+<div class="box-savebar"><button type="submit" class="btn btn-success">Save padding / flex</button></div>
 </form>
-</div>
-<details><summary>+ Add a box</summary>
+</section>
+<section class="box-section" id="add-box" data-box-section="add-box">
+<h3>Add a Box</h3>
+<p class="box-help">One warehouse carton: name it the way the shelf is
+labelled, enter inside dimensions, and leave it active to let the
+packer choose it.</p>
 <form method="post" autocomplete="off"
       action="<?php echo zenx_elite_e(zenx_elite_url(['screen' => 'boxes'])); ?>">
 <?php echo $zenxEliteToken; ?>
@@ -2147,10 +2299,14 @@ here in Box Manager only.</p>
 <table class="fields"><tbody>
 <?php
     zenx_elite_field('Box name', zenx_elite_input('box_title', '',
-        'placeholder="e.g. Warehouse Box 12x12x12"'));
-    zenx_elite_field('Length (in)', zenx_elite_input('box_length', ''));
-    zenx_elite_field('Width (in)', zenx_elite_input('box_width', ''));
-    zenx_elite_field('Height (in)', zenx_elite_input('box_height', ''));
+        'placeholder="e.g. Warehouse Box 12x12x12"'),
+        'Shown in this list only; customers never see it.');
+    zenx_elite_field('Length (in)', zenx_elite_input('box_length', ''),
+        'Inside length of the carton.');
+    zenx_elite_field('Width (in)', zenx_elite_input('box_width', ''),
+        'Inside width of the carton.');
+    zenx_elite_field('Height (in)', zenx_elite_input('box_height', ''),
+        'Inside height of the carton.');
     zenx_elite_field('Max weight (lb)',
         zenx_elite_input('box_weight', ''),
         '0 = no weight limit for this box.');
@@ -2158,13 +2314,17 @@ here in Box Manager only.</p>
         zenx_elite_check('box_status', true, 'Active'));
 ?>
 </tbody></table>
-<p><button type="submit" class="btn btn-success">Save box</button></p>
-</form></details>
-<form method="get" action="<?php echo zenx_elite_e(zenx_elite_url(['screen' => 'boxes'])); ?>"
-      style="margin:8px 0">
+<div class="box-savebar"><button type="submit" class="btn btn-success">Save box</button></div>
+</form></section>
+<section class="box-section" id="boxes-list" data-box-section="boxes-list">
+<h3>Boxes</h3>
+<p class="box-help">Smallest first. Disable a box to stop the packer
+choosing it without deleting it; Edit changes its name, dimensions,
+max weight or active state.</p>
+<form method="get" class="box-search" action="<?php echo zenx_elite_e(zenx_elite_url(['screen' => 'boxes'])); ?>">
 <input type="hidden" name="cmd" value="zenx_elite_shipper">
 <input type="hidden" name="screen" value="boxes">
-<label>Search boxes <input type="text" autocomplete="off"
+<label>Search boxes <input type="search" autocomplete="off"
   class="form-control zenx-elite-editable" name="box_q"
   value="<?php echo zenx_elite_e($boxQuery); ?>"
   placeholder="e.g. 12x12" style="max-width:260px;display:inline-block"></label>
@@ -2183,15 +2343,17 @@ here in Box Manager only.</p>
 <?php } ?>
 </form>
 <?php echo $boxPaginationHtml(); ?>
-<table class="table table-striped">
+<table class="box-table">
 <tr><th>Box</th><th>Dimensions (in)</th><th>Max lb</th><th>Active</th>
 <th>Controls</th></tr>
 <?php foreach ($boxRows as $box) { ?>
-<tr><td><?php echo zenx_elite_e($box['title']); ?></td>
+<tr<?php echo (int)$box['status'] === 1 ? '' : ' class="box-row-off"'; ?>><td><strong><?php echo zenx_elite_e($box['title']); ?></strong></td>
 <td><?php echo zenx_elite_e($boxNum($box['length']) . 'x'
     . $boxNum($box['width']) . 'x' . $boxNum($box['height'])); ?></td>
 <td><?php echo zenx_elite_e($boxNum($box['weight'])); ?></td>
-<td><?php echo (int)$box['status'] === 1 ? 'Yes' : 'No'; ?></td>
+<td><?php echo (int)$box['status'] === 1
+    ? '<span class="box-badge box-badge-on">Active</span>'
+    : '<span class="box-badge box-badge-off">Inactive</span>'; ?></td>
 <td>
 <form method="post" style="display:inline"
       action="<?php echo zenx_elite_e(zenx_elite_url(['screen' => 'boxes'])); ?>">
@@ -2207,7 +2369,7 @@ here in Box Manager only.</p>
 <button type="submit" class="btn btn-default btn-sm"><?php
     echo (int)$box['status'] === 1 ? 'Disable' : 'Enable'; ?></button>
 </form>
-<details style="display:inline-block"><summary>Edit</summary>
+<details class="box-edit" style="display:inline-block"><summary>Edit</summary>
 <form method="post" autocomplete="off"
       action="<?php echo zenx_elite_e(zenx_elite_url(['screen' => 'boxes'])); ?>">
 <?php echo $zenxEliteToken; ?>
@@ -2244,6 +2406,51 @@ here in Box Manager only.</p>
 <?php } ?>
 </table>
 <?php echo $boxPaginationHtml(); ?>
+</section>
+<script>
+(function () {
+  var tabs = document.querySelectorAll('[data-box-tab]');
+  var sections = document.querySelectorAll('[data-box-section]');
+  if (!tabs.length || !sections.length) { return; }
+  function show(id) {
+    var found = false;
+    sections.forEach(function (sec) {
+      var on = sec.getAttribute('data-box-section') === id;
+      sec.style.display = on ? '' : 'none';
+      if (on) { found = true; }
+    });
+    if (!found) { return show('boxes-list'); }
+    tabs.forEach(function (tab) {
+      var on = tab.getAttribute('data-box-tab') === id;
+      tab.classList.toggle('active', on);
+      tab.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+  }
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      var id = tab.getAttribute('data-box-tab');
+      show(id);
+      if (history.replaceState) {
+        history.replaceState(null, '', '#' + id);
+      }
+    });
+  });
+  show((location.hash || '').replace('#', '') || 'boxes-list');
+  document.querySelectorAll('#add-box form, #padding-flex form')
+    .forEach(function (form) {
+      var dirty = false;
+      form.addEventListener('input', function () {
+        dirty = true;
+        var bar = form.querySelector('.box-savebar');
+        if (bar) { bar.classList.add('box-dirty'); }
+      });
+      form.addEventListener('submit', function () { dirty = false; });
+      window.addEventListener('beforeunload', function (e) {
+        if (dirty) { e.preventDefault(); e.returnValue = ''; }
+      });
+    });
+})();
+</script>
 </div>
 <?php } elseif ($zenxEliteScreen !== 'edit') {
     /* ---------------- Method Management ---------------- */
@@ -2341,26 +2548,30 @@ here in Box Manager only.</p>
         };
         $from = ($page - 1) * $perPage + 1;
         $to = min(count($visible), $page * $perPage);
-        $html = '<p class="method-pagination">Showing ' . $from
+        $html = '<p class="method-pagination"><span>Showing ' . $from
             . '-' . $to . ' of ' . count($visible)
             . ' method(s) &middot; Page ' . $page . ' of '
-            . $pageCount . ' ';
+            . $pageCount . '</span> ';
         if ($page > 1) {
             $html .= '<a class="btn btn-default btn-sm" href="'
                 . $url($page - 1) . '">&laquo; Prev</a> ';
         }
         for ($p = 1; $p <= $pageCount; $p++) {
             $html .= $p === $page
-                ? '<strong>' . $p . '</strong> '
-                : '<a href="' . $url($p) . '">' . $p . '</a> ';
+                ? '<span class="btn btn-primary btn-sm"'
+                    . ' aria-current="page">' . $p . '</span> '
+                : '<a class="btn btn-default btn-sm" href="'
+                    . $url($p) . '">' . $p . '</a> ';
         }
         if ($page < $pageCount) {
             $html .= '<a class="btn btn-default btn-sm" href="'
                 . $url($page + 1) . '">Next &raquo;</a> ';
         }
         $html .= $listPerPage === 'all'
-            ? '<a href="' . $url(1, '25') . '">Show 25 per page</a>'
-            : '<a href="' . $url(1, 'all') . '">Show All</a>';
+            ? '<a class="btn btn-default btn-sm" href="'
+                . $url(1, '25') . '">Show 25 per page</a>'
+            : '<a class="btn btn-default btn-sm" href="'
+                . $url(1, 'all') . '">Show All</a>';
         return $html . '</p>';
     };
     // Grouped view: [heading => methods], a method with several
@@ -2423,8 +2634,24 @@ here in Box Manager only.</p>
         $geoCount = (int)($rows[0]['c'] ?? 0);
     }
 ?>
+<?php
+    $zeEnabledCount = 0;
+    foreach ($methods as $zeM) {
+        if (!isset($zeM['enabled']) || !empty($zeM['enabled'])) {
+            $zeEnabledCount++;
+        }
+    }
+?>
+<div class="method-head">
 <h2>Method Management</h2>
-<p>Shipping methods in order. Each method covers the products selected
+<span class="method-counts">
+<span class="method-chip"><?php echo count($methods); ?> method(s)</span>
+<span class="method-chip method-chip-on"><?php echo $zeEnabledCount; ?> enabled</span>
+<span class="method-chip method-chip-off"><?php
+    echo count($methods) - $zeEnabledCount; ?> disabled</span>
+</span>
+</div>
+<p class="method-intro">Shipping methods in order. Each method covers the products selected
 for it (a fallover method covers everything not covered by another
 method) and quotes through its regions, first matching region first.
 Carrier calculators are invoked from a region's table of rates with the
@@ -2461,12 +2688,14 @@ Carrier calculators are invoked from a region's table of rates with the
   autocomplete="off" name="q" value="<?php
     echo zenx_elite_e($listSearch); ?>" placeholder="e.g. Stock"
   style="max-width:260px;display:inline-block"></label>
-<button type="submit" class="btn btn-default btn-sm">Show</button>
+<button type="submit" class="btn btn-primary btn-sm">Show</button>
 <?php if ($filtered) { ?>
 <a class="btn btn-default btn-sm" href="<?php
     echo zenx_elite_e(zenx_elite_url()); ?>">Clear</a>
 <strong><?php echo count($visible); ?> of <?php echo count($methods); ?> method(s)</strong>
 <?php } ?>
+<details class="method-help">
+<summary>How ordering, Clone, Disable and Delete work</summary>
 <div class="method-filter-note">Grouping, filtering and Name A-Z only change
 this list. The number beside each method is its real position in method
 order; use the <strong>Move Up / Move Down</strong> buttons beside each
@@ -2475,7 +2704,9 @@ with its regions and calculators; <strong>Disable</strong> stops it
 quoting without deleting it; <strong>Delete</strong> removes the method
 with its regions, selections and calculator configurations (it asks
 first).</div>
+</details>
 </form>
+<div class="method-listbar">
 <form method="post" action="<?php echo zenx_elite_e(zenx_elite_url()); ?>"
       class="method-insert">
 <?php echo $zenxEliteToken; ?>
@@ -2483,6 +2714,7 @@ first).</div>
 <button type="submit" class="btn btn-primary">Insert</button>
 </form>
 <?php echo $paginationHtml(); ?>
+</div>
 <?php if ($methods === []) { ?>
 <p>No methods yet. Insert the first method below.</p>
 <?php }
@@ -2490,7 +2722,7 @@ first).</div>
         : ['' => $pageMethods];
     foreach ($sections as $sectionTitle => $sectionMethods) {
         if ($sectionTitle !== '') {
-            echo '<h3>' . zenx_elite_e($customFieldLabel) . ': '
+            echo '<h3 class="method-group-head">' . zenx_elite_e($customFieldLabel) . ': '
                 . zenx_elite_e($sectionTitle) . ' ('
                 . count($sectionMethods) . ' method(s))</h3>';
         }
@@ -2515,13 +2747,28 @@ first).</div>
             $selectionSummary[] = 'no products selected';
         }
 ?>
-<div class="method-row">
-<strong><?php echo $number; ?>.</strong>
-<?php echo $adminTitle !== '' ? zenx_elite_e($adminTitle) : ''; ?>
-<?php if (isset($method['enabled']) && empty($method['enabled'])) { ?>
-<span style="color:#b00020;font-weight:bold;">(disabled)</span>
+<?php $zeOff = isset($method['enabled']) && empty($method['enabled']); ?>
+<div class="method-row<?php echo $zeOff ? ' method-row-off' : ''; ?>">
+<div class="method-row-main">
+<span class="method-num"><?php echo $number; ?>.</span>
+<div class="method-titlebox">
+<span class="method-title"><?php echo $adminTitle !== ''
+    ? zenx_elite_e($adminTitle) : '(no admin title)'; ?></span>
+<?php if ($zeOff) { ?>
+<span class="method-badge method-badge-off">Disabled</span>
+<?php } else { ?>
+<span class="method-badge method-badge-on">Enabled</span>
 <?php } ?>
-<a class="btn btn-default btn-sm" href="<?php
+<div class="method-meta"><?php
+    echo zenx_elite_e(implode('; ', $selectionSummary));
+    echo ' &middot; ' . (int)($regionCounts[$ref] ?? 0) . ' region(s)';
+    if (!empty($methodValues[$ref])) {
+        echo ' &middot; ' . zenx_elite_e($customFieldLabel) . ': '
+            . zenx_elite_e(implode(', ', $methodValues[$ref]));
+    } ?></div>
+</div>
+<div class="method-actions">
+<a class="btn btn-primary btn-sm" href="<?php
     echo zenx_elite_e(zenx_elite_url(
         ['screen' => 'edit', 'method_ref' => $ref])); ?>">Edit</a>
 <?php foreach (['up' => 'Move Up', 'down' => 'Move Down']
@@ -2579,7 +2826,9 @@ first).</div>
 <input type="hidden" name="method_ref" value="<?php echo $ref; ?>">
 <button type="submit" class="btn btn-danger btn-sm">Delete</button>
 </form>
-<details>
+</div>
+</div>
+<details class="method-summary">
 <summary>Show Method Summary &amp; Other Controls</summary>
 <table class="fields">
 <?php
@@ -2639,6 +2888,7 @@ first).</div>
 </details>
 </div>
 <?php } } ?>
+<div class="method-listbar">
 <?php echo $paginationHtml(); ?>
 <form method="post" action="<?php echo zenx_elite_e(zenx_elite_url()); ?>"
       class="method-insert">
@@ -2646,7 +2896,8 @@ first).</div>
 <input type="hidden" name="zenx_action" value="method_insert">
 <button type="submit" class="btn btn-primary">Insert</button>
 </form>
-<details style="margin-top:24px">
+</div>
+<details class="method-geo">
 <summary>Postcode Geolocation Data (<?php echo $geoCount; ?> row(s))</summary>
 <p>Geolocation regions measure the distance from the store to the
 customer's postcode, which needs postcode coordinates. Import CSV lines

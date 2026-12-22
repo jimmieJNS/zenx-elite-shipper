@@ -14,7 +14,7 @@ use Zencart\PluginSupport\ScriptedInstaller as ScriptedInstallBase;
  * optional read-only conversion copy (below).
  *
  * Registers the Modules > zenX Elite Shipper (Method
- * Management) and Modules > zenX Elite Box Manager pages,
+ * Management) and Modules > zenX Elite Shipper > Box Manager tab pages,
  * creates the
  * mirror tables (methods, regions, carrier_configs,
  * method_selections, postcode_geo, method_usage, boxes and the
@@ -100,10 +100,13 @@ class ScriptedInstaller extends ScriptedInstallBase
             zen_register_admin_page('modulesZenxEliteShipper',
                 'BOX_MODULES_ZENX_ELITE_SHIPPER',
                 'FILENAME_ZENX_ELITE_SHIPPER', '', 'modules', 'Y', 26);
+            // Box Manager lives on its tab inside Elite Shipper;
+            // registered (for access control) but hidden from the
+            // Modules menu so there is no second menu entry.
             zen_register_admin_page('modulesZenxEliteShipperBoxes',
                 'BOX_MODULES_ZENX_ELITE_SHIPPER_BOXES',
                 'FILENAME_ZENX_ELITE_SHIPPER', 'screen=boxes',
-                'modules', 'Y', 27);
+                'modules', 'N', 27);
         } else {
             $pagesTable = defined('TABLE_ADMIN_PAGES')
                 ? TABLE_ADMIN_PAGES : $this->dbPrefix() . 'admin_pages';
@@ -121,7 +124,7 @@ class ScriptedInstaller extends ScriptedInstallBase
                     . " ('modulesZenxEliteShipperBoxes',"
                     . " 'BOX_MODULES_ZENX_ELITE_SHIPPER_BOXES',"
                     . " 'FILENAME_ZENX_ELITE_SHIPPER', 'screen=boxes',"
-                    . " 'modules', 'Y', 27)");
+                    . " 'modules', 'N', 27)");
             }
         }
         $profilesTable = defined('TABLE_ADMIN_PAGES_TO_PROFILES')
@@ -225,15 +228,15 @@ class ScriptedInstaller extends ScriptedInstallBase
                 'True = carrier/freight rate titles show an estimated arrive-by date when the carrier returns a transit estimate, replacing the Ready by date so only one date shows. No transit estimate = no arrival date, never guessed.',
                 $trueFalse],
             'USE_BOX_MANAGER' => ['Use Box Manager', 'True',
-                'True = loose items are packed into the smallest active box defined in Modules > zenX Elite Box Manager that the actual contents units pack into (stacked items pack-tested); own-box products ship alone. False / no box fits = stacked bounding box for multi-unit contents.',
+                'True = loose items are packed into the smallest active box defined in Modules > zenX Elite Shipper > Box Manager tab that the actual contents units pack into (stacked items pack-tested); own-box products ship alone. False / no box fits = stacked bounding box for multi-unit contents.',
                 $trueFalse],
             'USPS_PRIORITY_PACKAGING' => ['USPS Priority Mail Packaging', 'your_package',
                 'Choose how USPS Priority Mail is packaged. your_package (default) = Priority in your own package only, quoted by weight/dimensions and showing package size and pounds, no flat-rate sorting. flat_rate_fit = sort through every USPS Priority flat-rate envelope and box (smallest first, actual contents pack-tested, the smallest single container that holds everything always wins, and only when no single container fits do contents split across the fewest, then cheapest, containers (mixed containers allowed)); when the contents fit, the flat-rate Priority rate naming the chosen container (e.g. \"USPS Priority Mail - Medium Flat Rate Box (top-loading)\", no package size or weight) is shown and your package does not activate - your package activates only when nothing fits, dimensions are unknown, or the package is own-box/over 70 lb. cheapest = quote both ways internally and show only the cheaper Priority rate (your package wins ties). both = show both Priority rates (your package with size/pounds, and flat-rate container-named) and let the customer choose. With Ground Advantage, your_package/flat_rate_fit/cheapest show two USPS rows; both shows three. Other USPS services are not affected.',
                 "zen_cfg_select_option(array('your_package', 'flat_rate_fit', 'cheapest', 'both'), "],
             'USPS_PRIORITY_ENVELOPE_FLEX_INCHES' => ['USPS Priority Envelope Flex Allowance (in)', '0.5',
-                'Edited in Modules > zenX Elite Box Manager (Padding / Flex Allowance), not on the module settings page. Extra thickness (inches) flat-rate envelopes are allowed to bulge when Priority contents are fit-tested: added to the envelope thickness only, footprint unchanged, and the container is still rated at its true size. 0.5 lets a 3 in thick item use the Padded Flat Rate Envelope (2.5 in practical thickness + 0.5 flex). Set 0 for strict inside dimensions. The envelope must still close within its normal folds - this is your packing judgement, not a USPS guarantee.', ''],
+                'Edited in Modules > zenX Elite Shipper > Box Manager tab (Padding / Flex Allowance), not on the module settings page. Extra thickness (inches) flat-rate envelopes are allowed to bulge when Priority contents are fit-tested: added to the envelope thickness only, footprint unchanged, and the container is still rated at its true size. 0.5 lets a 3 in thick item use the Padded Flat Rate Envelope (2.5 in practical thickness + 0.5 flex). Set 0 for strict inside dimensions. The envelope must still close within its normal folds - this is your packing judgement, not a USPS guarantee.', ''],
             'USPS_PRIORITY_BOX_FLEX_INCHES' => ['USPS Priority Box Flex Allowance (in)', '0.25',
-                'Edited in Modules > zenX Elite Box Manager (Padding / Flex Allowance), not on the module settings page. Extra thickness (inches) flat-rate boxes are allowed to flex when Priority contents are fit-tested: added to the box thickness only (lid bulge), footprint unchanged, and the container is still rated at its true size. Set 0 for strict inside dimensions. The box must still close within its normal folds - this is your packing judgement, not a USPS guarantee.', ''],
+                'Edited in Modules > zenX Elite Shipper > Box Manager tab (Padding / Flex Allowance), not on the module settings page. Extra thickness (inches) flat-rate boxes are allowed to flex when Priority contents are fit-tested: added to the box thickness only (lid bulge), footprint unchanged, and the container is still rated at its true size. Set 0 for strict inside dimensions. The box must still close within its normal folds - this is your packing judgement, not a USPS guarantee.', ''],
             'SHIPSTATION_CARRIER_IDS' => ['ShipStation Carrier IDs (optional)', '',
                 'Optional comma-separated ShipStation carrier account IDs to rate with. Blank = auto-discover the UPS/FedEx/USPS accounts connected in ShipStation.', ''],
             'SHIPSTATION_FREIGHT_PROVIDER_ACCOUNT_ID' => ['ShipStation Freight Provider Account ID (optional)', '',
@@ -607,6 +610,16 @@ class ScriptedInstaller extends ScriptedInstallBase
             latitude decimal(10,6) NOT NULL DEFAULT 0,
             longitude decimal(10,6) NOT NULL DEFAULT 0,
             PRIMARY KEY (id), UNIQUE KEY idx_country_prefix (country, postcode_prefix)
+            ) DEFAULT CHARSET=utf8mb4");
+        $db->Execute("CREATE TABLE IF NOT EXISTS " . $this->zenxTableName('order_packages') . " (
+            id int NOT NULL AUTO_INCREMENT, orders_id int NOT NULL DEFAULT 0,
+            package_num int NOT NULL DEFAULT 1,
+            box_name varchar(100) NOT NULL DEFAULT '',
+            length decimal(8,2) NOT NULL DEFAULT 0, width decimal(8,2) NOT NULL DEFAULT 0,
+            height decimal(8,2) NOT NULL DEFAULT 0, weight decimal(8,2) NOT NULL DEFAULT 0,
+            own_box tinyint NOT NULL DEFAULT 0,
+            created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (id), UNIQUE KEY idx_order_package (orders_id, package_num)
             ) DEFAULT CHARSET=utf8mb4");
         $db->Execute("CREATE TABLE IF NOT EXISTS " . $this->zenxTableName('method_usage') . " (
             id int NOT NULL AUTO_INCREMENT, method_ref int NOT NULL,
